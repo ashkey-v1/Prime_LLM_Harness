@@ -1,0 +1,37 @@
+brief2motion
+Copyright (c) 2026 Varun Pratap Bhardwaj
+Licensed under the MIT License (see LICENSE).
+
+No source code from another project is included in this repository. This file lists the software that sites built by
+the skill load at run time, the tools the checkers download, and the data, images and fonts that ship here.
+
+------------------------------------------------------------------------------------------------------------
+Libraries loaded at run time by built sites (from cdn.jsdelivr.net, pinned; never bundled here)
+------------------------------------------------------------------------------------------------------------
+
+three.js, MIT License, Copyright (c) 2010-2026 three.js authors.
+GSAP, GreenSock Standard "no charge" license (gsap.com/community/standard-license), Copyright (c) GreenSock.
+Lenis, MIT License, Copyright (c) 2024 darkroom.
+Motion, MIT License, Copyright (c) 2024 Motion.
+React and React DOM, MIT License, Copyright (c) Meta Platforms, Inc. and affiliates.
+htm, Apache License 2.0, Copyright Google LLC.
+lottie-web, MIT License, Copyright (c) 2015 Bodymovin.
+Rive web runtime, MIT License, Copyright (c) 2020-2021 Rive.
+d3-scale and d3-shape, ISC License, Copyright 2010-2026 Mike Bostock.
+Tweakpane (development panel only, never shipped), MIT License, Copyright (c) 2016 cocopon.
+React Three Fiber and drei (test page only), MIT License, Copyright (c) Poimandres.
+playwright-core (downloaded by the checker, not shipped), Apache License 2.0, Copyright (c) Microsoft Corporation.
+axe-core 4.14.1 (fetched by check_a11y.mjs at check time from cdn.jsdelivr.net and checked against its hash; injected into the
+  checker's own page, never part of a site or of this repository), Mozilla Public License 2.0, Copyright (c) 2015-2026 Deque Systems, Inc.
+  Source and licence: https://github.com/dequelabs/axe-core
+
+------------------------------------------------------------------------------------------------------------
+Data and images
+------------------------------------------------------------------------------------------------------------
+
+examples/keeling/data.js: annual mean CO2 at Mauna Loa. Dr. Xin Lan, NOAA/GML (gml.noaa.gov/ccgg/trends/) and
+  Dr. Ralph Keeling, Scripps Institution of Oceanography (scrippsco2.ucsd.edu/).
+assets/faces-demo.webp: includes two Wikimedia Commons photographs under CC BY 2.0; see README.md.
+examples/copper-no-7/assets: generated images of a made-up product; see its CREDITS.md.
+docs/guide/fonts: Inter and Space Grotesk, SIL Open Font License 1.1; licence texts are beside the files.
+Every other picture in examples/ is drawn by code in this repository.

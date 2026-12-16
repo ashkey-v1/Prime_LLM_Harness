@@ -1,0 +1,1187 @@
+{
+  "version": 1,
+  "note": "Read by scripts/route.mjs. Each signal is a regular expression (case-insensitive) with a weight. The stack with the highest total wins; ties go to the stack listed first. Edit this file to teach the router a new phrase, then run tests/route.test.mjs. The \"patterns\" list maps motion phrases to the recipe pages in references/patterns/; each pattern carries example phrases that tests/route.test.mjs must route back to it.",
+  "stacks": [
+    {
+      "id": "particles",
+      "name": "Canvas/WebGL particles (the dust engine)",
+      "ref": "stacks/particles.md",
+      "template": "templates/site/",
+      "example": "copper-no-7",
+      "why": "The brief wants dots or dust that form a picture, a face, a logo or a word. That is the built-in engine: config only, no new code.",
+      "signals": [
+        [
+          "\\b(dust|particles?|dots?|specks?|stipple|halftone|pointillis\\w*)\\b[^.]{0,60}\\b(form|forms|forming|become|becomes|turn|turns|assemble\\w*|make up|made of|rise|morph\\w*)",
+          6
+        ],
+        [
+          "\\b(made|built|drawn|formed) (out )?of (dust|dots|particles|sand|flour|stars)",
+          6
+        ],
+        [
+          "\\bhalftone (portrait|face|photo)",
+          6
+        ],
+        [
+          "\\b(face|portrait|logo|product|word)\\b[^.]{0,40}\\b(from|out of|in) (dust|dots|particles|sand)",
+          6
+        ],
+        [
+          "\\bparticle (face|portrait|logo|text)",
+          5
+        ],
+        [
+          "\\bstipple",
+          4
+        ],
+        [
+          "\\b(form|forms|formed|forming|rise|rises|rising|appear|appears|built|assembl\\w+)\\b[^.]{0,20}\\b(from|out of|of) (the same |a cloud of |fine )?(dust|dots|particles|sand|specks)",
+          6
+        ]
+      ]
+    },
+    {
+      "id": "r3f",
+      "name": "React Three Fiber and drei",
+      "ref": "stacks/three.md",
+      "template": null,
+      "example": "halden-one",
+      "why": "The brief wants real 3D inside a React or Next.js project, so the scene should be components (React Three Fiber) with drei helpers, built by the project's bundler.",
+      "requires": "react",
+      "signals": [
+        [
+          "\\b(3d|three\\.?js|webgl|glb|gltf|turntable|product viewer|configurator|exploded view|shader)\\b",
+          5
+        ],
+        [
+          "\\b(react three fiber|r3f|drei)\\b",
+          8
+        ],
+        [
+          "\\b(rotate|spin|turn)\\w*\\b[^.]{0,30}\\b(model|product|object)",
+          3
+        ]
+      ]
+    },
+    {
+      "id": "three",
+      "name": "three.js",
+      "ref": "stacks/three.md",
+      "template": null,
+      "example": "halden-one",
+      "why": "The brief wants a real 3D object or scene: something to turn, light and look around. Plain three.js needs no build step and is the lightest way to get there.",
+      "signals": [
+        [
+          "\\b(3d|three\\.?js|webgl)\\b",
+          4
+        ],
+        [
+          "\\b(turntable|product viewer|configurator|exploded view|360|orbit)\\b",
+          5
+        ],
+        [
+          "\\b(glb|gltf|3d model|shader|postprocessing|bloom)\\b",
+          5
+        ],
+        [
+          "\\b(rotate|rotates|spin|spins|turn it|turns)\\b[^.]{0,30}\\b(model|product|object|round|around)",
+          3
+        ],
+        [
+          "\\b(materials?|colourways?|colorways?)\\b[^.]{0,40}\\b(3d|model|product)",
+          2
+        ]
+      ]
+    },
+    {
+      "id": "motion-react",
+      "name": "Motion for React",
+      "ref": "stacks/motion.md",
+      "template": null,
+      "example": "mise",
+      "why": "The project is React or Next.js and the motion belongs to the interface: layout changes, lists, presence, drag, springs. Motion for React expresses those as props on components.",
+      "requires": "react",
+      "signals": [
+        [
+          "\\b(framer motion|motion for react|motion/react|layout animation|animatepresence|layoutid)\\b",
+          8
+        ],
+        [
+          "\\b(micro-?interactions?|interface|ui|component|dashboard|app|tabs?|list|drag|reorder|toggle|modal|menu|drawer|accordion)\\b",
+          3
+        ],
+        [
+          "\\b(spring|springy|bouncy)\\b",
+          2
+        ],
+        [
+          "\\b(animat\\w+|motion|transition\\w*)\\b",
+          1
+        ]
+      ]
+    },
+    {
+      "id": "gsap",
+      "name": "GSAP with ScrollTrigger and Lenis",
+      "ref": "stacks/gsap.md",
+      "template": null,
+      "example": "tidewater",
+      "why": "The brief describes a sequence tied to scrolling: pinned sections, scrubbed timelines, sideways galleries or a picture sequence. GSAP timelines with ScrollTrigger are the dependable tool for that, with Lenis for smooth scroll.",
+      "signals": [
+        [
+          "\\b(scrollytelling|scroll[- ]?story|scroll[- ]driven|scroll[- ]telling|as (you|i|they) scroll|when (you|i|they) scroll|on scroll|(by|with) (the )?scroll(ing)?)\\b",
+          4
+        ],
+        [
+          "\\b(pin|pinned|pins|sticky scene|scrub\\w*|horizontal scroll|sideways|image sequence|frame sequence|parallax)\\b",
+          5
+        ],
+        [
+          "\\b(gsap|scrolltrigger|lenis|smooth scroll\\w*)\\b",
+          8
+        ],
+        [
+          "\\b(timeline|choreograph\\w*|sequence[ds]?)\\b",
+          2
+        ],
+        [
+          "\\b(chapters?|story|journey)\\b",
+          1
+        ]
+      ]
+    },
+    {
+      "id": "view-transitions",
+      "name": "View Transitions API",
+      "ref": "stacks/view-transitions.md",
+      "template": null,
+      "example": "halvorsen",
+      "why": "The brief is about moving between pages or states: a thumbnail that grows into the next page, a grid that reorders. The browser's View Transitions API does this with almost no script and falls back to an ordinary page change.",
+      "signals": [
+        [
+          "\\b(page transitions?|view transitions?|between pages|page to page|route transitions?|shared element)\\b",
+          8
+        ],
+        [
+          "\\b(multi-?page|several pages|portfolio|case stud(y|ies)|gallery|blog)\\b",
+          2
+        ],
+        [
+          "\\b(morphs?|grows?|expands?|carries)\\b[^.]{0,40}\\b(into|to) the (next|detail|project|new) page",
+          6
+        ],
+        [
+          "\\b(filter|sort|reorder)\\w*\\b[^.]{0,30}\\b(grid|cards|list)",
+          3
+        ]
+      ]
+    },
+    {
+      "id": "players",
+      "name": "Lottie and Rive players",
+      "ref": "stacks/svg-players.md",
+      "template": null,
+      "example": "sprout",
+      "why": "The animation already exists as a file from a designer (a Lottie JSON or a Rive file), or the brief wants character-style illustration that is easier to author in a tool than in code. The page's job is to load and play it well.",
+      "signals": [
+        [
+          "\\b(lottie|bodymovin|dotlottie|rive|\\.riv|after effects)\\b",
+          8
+        ],
+        [
+          "\\b(animated (icons?|illustrations?|mascot|character|stickers?))\\b",
+          4
+        ],
+        [
+          "\\bstate machine\\b",
+          4
+        ]
+      ]
+    },
+    {
+      "id": "svg",
+      "name": "SVG and CSS animation",
+      "ref": "stacks/svg-players.md",
+      "template": null,
+      "example": "keeling",
+      "why": "The brief is about lines, shapes, icons or charts that draw and change. SVG with the Web Animations API or CSS does that sharply at any size, with no library, or with D3 for scales when there is data.",
+      "signals": [
+        [
+          "\\b(svg|line[- ]draw\\w*|draws? itself|path animation|stroke|hand-?drawn line|morph\\w*)\\b",
+          5
+        ],
+        [
+          "\\b(charts?|graphs?|data (story|viz|visuali[sz]ation)|statistics|stats|numbers?|infographic|counter|count up|d3)\\b",
+          4
+        ],
+        [
+          "\\b(illustration|icon|logo)\\b[^.]{0,30}\\b(draw|animate|move)\\w*",
+          3
+        ],
+        [
+          "\\b(map|diagram|timeline of)\\b",
+          1
+        ]
+      ]
+    },
+    {
+      "id": "motion",
+      "name": "Motion (vanilla JavaScript)",
+      "ref": "stacks/motion.md",
+      "template": null,
+      "example": "relay",
+      "why": "The brief is led by type and interface feel on a plain page: headlines that set themselves, springs, scroll-linked values. Motion's small JavaScript API does that with hardware-accelerated animations and no framework.",
+      "signals": [
+        [
+          "\\b(kinetic (type|typography|text)|type animation|text animation|split text|word by word|letter by letter|headline animat\\w+)\\b",
+          6
+        ],
+        [
+          "\\bmarquee\\b",
+          2
+        ],
+        [
+          "\\b(springs?|springy|bouncy|physics-?based)\\b",
+          3
+        ],
+        [
+          "\\b(landing page|saas|hero)\\b",
+          1
+        ],
+        [
+          "\\bmotion\\.dev\\b",
+          8
+        ]
+      ]
+    },
+    {
+      "id": "vanilla",
+      "name": "Plain CSS and JavaScript (the kit)",
+      "ref": "stacks/vanilla.md",
+      "template": null,
+      "example": "sprout",
+      "why": "Nothing in the brief needs a library. CSS transitions, the Web Animations API, IntersectionObserver and native scroll-driven animation cover it, with the kit's helpers for the parts that are easy to get wrong. This is the default: it is the lightest and has nothing to break.",
+      "signals": [
+        [
+          "\\b(no (library|libraries|framework|build|dependencies)|vanilla|plain (html|css|javascript|js)|lightweight|fast|static site)\\b",
+          4
+        ],
+        [
+          "\\b(subtle|simple|small|gentle|light touch|hover|reveal|fade)\\b",
+          2
+        ],
+        [
+          "\\b(animat\\w+|motion|move|moves|moving|alive)\\b",
+          1
+        ]
+      ]
+    }
+  ],
+  "frameworks": [
+    {
+      "id": "react",
+      "signals": [
+        "\\breact\\b",
+        "\\bnext\\.?js\\b",
+        "\\bremix\\b",
+        "\\bgatsby\\b",
+        "\\btsx\\b",
+        "\\bjsx\\b",
+        "\\bvite \\+ react\\b"
+      ]
+    },
+    {
+      "id": "none",
+      "signals": [
+        "\\bno build\\b",
+        "\\bplain html\\b",
+        "\\bstatic (site|page|html)\\b",
+        "\\bvanilla\\b",
+        "\\bno framework\\b"
+      ]
+    }
+  ],
+  "supporting": [
+    {
+      "id": "kinetic-type",
+      "ref": "stacks/kinetic-type.md",
+      "why": "the brief has a headline or words that move",
+      "signals": [
+        "\\b(kinetic|headline|word by word|letter by letter|split text|type animation|text animation|marquee|typograph\\w+)\\b"
+      ]
+    },
+    {
+      "id": "scroll-story",
+      "ref": "stacks/scroll-story.md",
+      "why": "something is tied to the scroll position",
+      "signals": [
+        "\\b(scroll\\w*|parallax|pin|pinned|scrub\\w*|chapters?)\\b"
+      ]
+    },
+    {
+      "id": "view-transitions",
+      "ref": "stacks/view-transitions.md",
+      "why": "the site has more than one page or view",
+      "signals": [
+        "\\b(pages|multi-?page|portfolio|case stud(y|ies)|page transitions?|between pages)\\b"
+      ]
+    },
+    {
+      "id": "wasm",
+      "ref": "stacks/wasm.md",
+      "why": "the brief describes heavy computation per frame",
+      "signals": [
+        "\\b(wasm|webassembly|rust|fluid sim\\w*|physics sim\\w*|millions? of|cloth|n-?body|image processing|video processing|codec)\\b"
+      ]
+    }
+  ],
+  "audiences": [
+    {
+      "match": [
+        "\\b(headphones?|speaker|radio|earbuds|gadget|device|wearable|smartphone|laptop|camera|e-?bike|electric car|automotive|hardware|appliance|console|turntable)\\b"
+      ],
+      "styles": [
+        "minimalism",
+        "dark-first",
+        "editorial"
+      ],
+      "why": "hardware sells on the object itself: a quiet page, one large product, little else"
+    },
+    {
+      "match": [
+        "\\b(bank\\w*|financ\\w*|fintech|insur\\w*|legal|law firm|accounting|invest\\w*|pension)\\b"
+      ],
+      "styles": [
+        "swiss",
+        "minimalism",
+        "flat"
+      ],
+      "why": "money and law need trust and fast scanning: a strict grid, high contrast and almost no decoration"
+    },
+    {
+      "match": [
+        "\\b(health\\w*|medical|clinic|hospital|pharma\\w*|patient|therapy|care home)\\b"
+      ],
+      "styles": [
+        "minimalism",
+        "flat",
+        "material"
+      ],
+      "why": "health audiences include people who are stressed or have low vision: calm, plain and high contrast"
+    },
+    {
+      "match": [
+        "\\b(kids?|children|toddlers?|school|classroom|learning app|education|toy)\\b"
+      ],
+      "styles": [
+        "claymorphism",
+        "memphis",
+        "neubrutalism"
+      ],
+      "why": "a young audience responds to soft, toy-like shapes and bright colour"
+    },
+    {
+      "match": [
+        "\\b(developer|devtool|dev tool|api|sdk|cli|open source|infrastructure|database|observability|terminal)\\b"
+      ],
+      "styles": [
+        "dark-first",
+        "swiss",
+        "neubrutalism"
+      ],
+      "why": "developers work in dark editors and want density and directness; a dark default is expected here"
+    },
+    {
+      "match": [
+        "\\b(ai|machine learning|llm|model|agent)\\b[^.]{0,40}\\b(product|platform|startup|tool|company)",
+        "\\bai (product|platform|startup|tool|company)\\b"
+      ],
+      "styles": [
+        "aurora",
+        "dark-first",
+        "minimalism"
+      ],
+      "why": "an abstract product with no photo to show: soft gradients carry the mood while plain type carries the claim"
+    },
+    {
+      "match": [
+        "\\b(luxury|premium|jewel\\w+|watch(es)?|perfume|fragrance|hotel|spa|fine dining|couture|champagne)\\b"
+      ],
+      "styles": [
+        "editorial",
+        "art-deco",
+        "minimalism"
+      ],
+      "why": "luxury reads through restraint, large serif type and a lot of space"
+    },
+    {
+      "match": [
+        "\\b(music|festival|band|dj|club|record label|nightlife|concert)\\b"
+      ],
+      "styles": [
+        "maximalism",
+        "synthwave",
+        "duotone"
+      ],
+      "why": "music brands sell energy: dense colour, big type and treated photography"
+    },
+    {
+      "match": [
+        "\\b(game|gaming|esports|arcade|streamer)\\b"
+      ],
+      "styles": [
+        "cyberpunk",
+        "synthwave",
+        "glitch"
+      ],
+      "why": "gaming audiences expect a dark, lit, high-energy look"
+    },
+    {
+      "match": [
+        "\\b(fashion|streetwear|apparel|sneakers?|beauty|cosmetics)\\b"
+      ],
+      "styles": [
+        "editorial",
+        "maximalism",
+        "y2k"
+      ],
+      "why": "fashion follows magazine layout, or pushes against it on purpose"
+    },
+    {
+      "match": [
+        "\\b(creator|indie|maker|newsletter|side project|community|zine)\\b"
+      ],
+      "styles": [
+        "neubrutalism",
+        "memphis",
+        "grain"
+      ],
+      "why": "independent products win by having a voice: bold outlines and flat colour are quick to recognise"
+    },
+    {
+      "match": [
+        "\\b(magazine|publication|journalis\\w+|newsroom|long-?form|essay|report|case study|annual report)\\b"
+      ],
+      "styles": [
+        "editorial",
+        "swiss",
+        "grain"
+      ],
+      "why": "reading comes first: a type scale, a measure and a grid"
+    },
+    {
+      "match": [
+        "\\b(portfolio|studio|agency|architect\\w*|designer|photograph\\w+)\\b"
+      ],
+      "styles": [
+        "swiss",
+        "editorial",
+        "minimalism"
+      ],
+      "why": "the work is the content: a quiet grid keeps attention on it"
+    },
+    {
+      "match": [
+        "\\b(food|restaurant|bakery|coffee|cafe|brewery|farm|craft|handmade|ceramics|pottery)\\b"
+      ],
+      "styles": [
+        "grain",
+        "editorial",
+        "duotone"
+      ],
+      "why": "craft and food want warmth and a printed, tactile feel"
+    },
+    {
+      "match": [
+        "\\b(saas|b2b|productivity|project management|crm|analytics|platform)\\b"
+      ],
+      "styles": [
+        "bento",
+        "minimalism",
+        "flat"
+      ],
+      "why": "a product with several features to show at a glance: tiles, one accent and plain type"
+    },
+    {
+      "match": [
+        "\\b(photo|video|camera|streaming|media player|gallery app)\\b"
+      ],
+      "styles": [
+        "liquid-glass",
+        "glassmorphism",
+        "dark-first"
+      ],
+      "why": "when the content is pictures, controls should float lightly above it"
+    },
+    {
+      "match": [
+        "\\b(logistics|supply chain|infrastructure|network|cloud|warehouse|iot|payments? flow)\\b"
+      ],
+      "styles": [
+        "isometric",
+        "flat",
+        "swiss"
+      ],
+      "why": "systems are easier to explain as small models seen from above"
+    },
+    {
+      "match": [
+        "\\b(android|google play|pixel)\\b"
+      ],
+      "styles": [
+        "material"
+      ],
+      "why": "an Android product should feel native to its platform"
+    }
+  ],
+  "moods": [
+    {
+      "match": [
+        "\\b(calm|quiet|serene|understated|restrained|elegant)\\b"
+      ],
+      "styles": [
+        "minimalism",
+        "editorial"
+      ],
+      "why": "the brief asks for calm"
+    },
+    {
+      "match": [
+        "\\b(playful|fun|friendly|cute|cheerful|joyful|whimsical)\\b"
+      ],
+      "styles": [
+        "claymorphism",
+        "memphis",
+        "neubrutalism"
+      ],
+      "why": "the brief asks for play"
+    },
+    {
+      "match": [
+        "\\b(bold|loud|brash|punchy|striking|statement)\\b"
+      ],
+      "styles": [
+        "neubrutalism",
+        "maximalism"
+      ],
+      "why": "the brief asks for loud"
+    },
+    {
+      "match": [
+        "\\b(futuristic|sci-?fi|tech-?noir|high-?tech)\\b"
+      ],
+      "styles": [
+        "cyberpunk",
+        "aurora",
+        "dark-first"
+      ],
+      "why": "the brief asks for a future look"
+    },
+    {
+      "match": [
+        "\\b(retro|nostalgi\\w+|vintage|throwback|old-?school)\\b"
+      ],
+      "styles": [
+        "y2k",
+        "synthwave",
+        "memphis",
+        "vaporwave"
+      ],
+      "why": "the brief asks for a past decade"
+    },
+    {
+      "match": [
+        "\\b(warm|tactile|handmade|organic|natural|earthy)\\b"
+      ],
+      "styles": [
+        "grain",
+        "editorial"
+      ],
+      "why": "the brief asks for warmth"
+    },
+    {
+      "match": [
+        "\\b(trustworthy|serious|professional|corporate|credible)\\b"
+      ],
+      "styles": [
+        "swiss",
+        "flat",
+        "minimalism"
+      ],
+      "why": "the brief asks for trust"
+    }
+  ],
+  "patterns": [
+    {
+      "id": "hero-load-sequence",
+      "name": "Hero load sequence",
+      "ref": "patterns/hero-load-sequence.md",
+      "stack": "vanilla",
+      "why": "the first screen should set itself in an ordered sequence on load",
+      "signals": [
+        [
+          "\\bhero\\b[^.]{0,50}\\b(animat\\w+|sets? itself|reveals?|intro|sequence)",
+          5
+        ],
+        [
+          "\\banimat\\w+ in on (page )?load\\b",
+          5
+        ],
+        [
+          "\\b(hero|intro) (animation|sequence|intro)\\b",
+          5
+        ],
+        [
+          "\\bfirst impression\\b",
+          4
+        ]
+      ],
+      "examples": [
+        "The hero should animate in on load, headline first.",
+        "Hero animation: the headline sets itself, then the button."
+      ]
+    },
+    {
+      "id": "text-line-reveal",
+      "name": "Text line reveal",
+      "ref": "patterns/text-line-reveal.md",
+      "stack": "gsap",
+      "why": "a headline should rise line by line from behind a mask",
+      "signals": [
+        [
+          "\\b(line by line|lines? (rise|rises|reveal|reveals)|masked (text|lines?|headline)|text reveal|headline (rises|reveals?)|rises? from behind|split ?text)\\b",
+          5
+        ],
+        [
+          "\\bkinetic (headline|type|text)\\b",
+          4
+        ]
+      ],
+      "examples": [
+        "The headline rises line by line from behind a mask.",
+        "A masked text reveal for the title."
+      ]
+    },
+    {
+      "id": "word-by-word-read",
+      "name": "Words that read themselves",
+      "ref": "patterns/word-by-word-read.md",
+      "stack": "vanilla",
+      "why": "words light up one by one as the reader scrolls past a statement",
+      "signals": [
+        [
+          "\\bwords?\\b[^.]{0,30}\\b(light|lights|highlight\\w*|fade\\w*)\\b[^.]{0,30}\\b(up|in)?\\b[^.]{0,30}\\bscroll\\w*",
+          5
+        ],
+        [
+          "\\b(reads? itself|scroll[- ]linked text|scroll[- ]reveal\\w* text|text (highlights?|lights up) as (you|i|they) scroll)\\b",
+          5
+        ],
+        [
+          "\\bmanifesto\\b",
+          3
+        ]
+      ],
+      "examples": [
+        "Words light up one by one as you scroll through our manifesto.",
+        "The paragraph reads itself as it crosses the screen."
+      ]
+    },
+    {
+      "id": "mask-reveal",
+      "name": "Mask reveal",
+      "ref": "patterns/mask-reveal.md",
+      "stack": "vanilla",
+      "why": "an image or panel should be uncovered by a moving edge",
+      "signals": [
+        [
+          "\\b(images?|pictures?|photos?|panels?|covers?)\\b[^.]{0,20}\\b(reveal\\w*|wipe\\w*|uncover\\w*)",
+          5
+        ],
+        [
+          "\\b(curtain|wipe reveal|clip[- ]path|mask reveal|masked image|clip reveal|image reveal)\\b",
+          5
+        ]
+      ],
+      "examples": [
+        "Images wipe in like a curtain as they appear.",
+        "An image reveal with a clip-path mask on the covers."
+      ]
+    },
+    {
+      "id": "number-counter",
+      "name": "Number counter",
+      "ref": "patterns/number-counter.md",
+      "stack": "vanilla",
+      "why": "a figure should count up to its real value when it scrolls into view",
+      "signals": [
+        [
+          "\\b(counts? up|counting up|count to|animated (numbers?|stats?|counters?|figures?)|number counters?|odometer|stats? (that )?(count|tick)\\w*)\\b",
+          6
+        ]
+      ],
+      "examples": [
+        "Stats that count up when they scroll into view.",
+        "Animated numbers for the three headline figures."
+      ]
+    },
+    {
+      "id": "marquee",
+      "name": "Marquee",
+      "ref": "patterns/marquee.md",
+      "stack": "vanilla",
+      "why": "a row of words or logos should drift sideways in a loop",
+      "signals": [
+        [
+          "\\b(marquee|ticker (strip|tape)|scrolling (strip|ticker|banner|text|logos?)|logo (wall|strip) that moves|infinite (text|logos?|strip))\\b",
+          6
+        ]
+      ],
+      "examples": [
+        "A marquee of partner names under the hero.",
+        "A scrolling logo strip between sections."
+      ]
+    },
+    {
+      "id": "step-scrollytelling",
+      "name": "Step scrollytelling",
+      "ref": "patterns/step-scrollytelling.md",
+      "stack": "vanilla",
+      "why": "text steps scroll past while one sticky graphic changes state",
+      "signals": [
+        [
+          "\\b(scrollytelling|scroll[- ]?story|scroll[- ]?telling)\\b",
+          4
+        ],
+        [
+          "\\b(data story|chart (that )?(changes|updates)|step[- ]by[- ]step)\\b[^.]{0,40}\\bscroll",
+          5
+        ],
+        [
+          "\\bscroll\\w*\\b[^.]{0,40}\\b(chart (changes|updates)|chart that changes)",
+          5
+        ],
+        [
+          "\\bdata[- ]story\\b",
+          5
+        ]
+      ],
+      "examples": [
+        "A scrollytelling page where the chart changes step by step as you scroll.",
+        "Data story: the chart updates as each paragraph reaches the middle."
+      ]
+    },
+    {
+      "id": "pinned-scene-scrub",
+      "name": "Pinned scene, scrubbed by scroll",
+      "ref": "patterns/pinned-scene-scrub.md",
+      "stack": "vanilla",
+      "why": "one scene stays on screen while scroll progress drives it",
+      "signals": [
+        [
+          "\\b(pinned|pins?|sticky) (scene|section|hero|stage)",
+          5
+        ],
+        [
+          "\\bscrub\\w*",
+          5
+        ],
+        [
+          "\\bscroll[- ]?(driven|linked)\\b",
+          4
+        ],
+        [
+          "\\b(scrollytelling|scroll[- ]?story)\\b",
+          4
+        ]
+      ],
+      "examples": [
+        "A pinned scene that plays as you scroll.",
+        "A scroll-linked animation, scrubbed by the scroll bar."
+      ]
+    },
+    {
+      "id": "horizontal-scroll",
+      "name": "Horizontal scroll section",
+      "ref": "patterns/horizontal-scroll.md",
+      "stack": "gsap",
+      "why": "vertical scrolling should push a row of panels sideways",
+      "signals": [
+        [
+          "\\b(horizontal(ly)? scroll\\w*|scroll(s|ing)? (sideways|horizontally)|sideways (gallery|scroll\\w*|section)|gallery[^.]{0,30}sideways)\\b",
+          6
+        ]
+      ],
+      "examples": [
+        "A horizontal scroll section for the timeline.",
+        "A sideways gallery that scrolls as the page scrolls."
+      ]
+    },
+    {
+      "id": "image-sequence-scrub",
+      "name": "Image sequence scrubbed by scroll",
+      "ref": "patterns/image-sequence-scrub.md",
+      "stack": "vanilla",
+      "why": "a run of pictures should follow the scroll position",
+      "signals": [
+        [
+          "\\b(image|frame|picture) sequences?\\b",
+          6
+        ],
+        [
+          "\\bscrub\\w* (a )?(video|frames?)",
+          6
+        ],
+        [
+          "\\bvideo (that )?(follows|scrubs|plays with)[^.]{0,20}scroll",
+          6
+        ],
+        [
+          "\\b(apple|airpods)[- ]style\\b",
+          5
+        ]
+      ],
+      "examples": [
+        "An image sequence that follows the scroll.",
+        "Scrub a video with the scroll bar, apple-style."
+      ]
+    },
+    {
+      "id": "parallax-depth",
+      "name": "Parallax depth",
+      "ref": "patterns/parallax-depth.md",
+      "stack": "vanilla",
+      "why": "layers should move at different speeds to suggest depth",
+      "signals": [
+        [
+          "\\b(parallax|depth layers|floating layers)\\b",
+          5
+        ],
+        [
+          "\\blayers? (move|moving|drift)\\w* at different speeds",
+          5
+        ]
+      ],
+      "examples": [
+        "Subtle parallax on the hero.",
+        "Floating layers for depth."
+      ]
+    },
+    {
+      "id": "scroll-progress-bar",
+      "name": "Scroll progress bar",
+      "ref": "patterns/scroll-progress-bar.md",
+      "stack": "vanilla",
+      "why": "a thin bar should show how far down the page the reader is",
+      "signals": [
+        [
+          "\\b(progress bar|reading progress|scroll (progress|indicator)|how far (down|along))\\b",
+          6
+        ]
+      ],
+      "examples": [
+        "A reading progress bar at the top of the article.",
+        "A scroll indicator that shows how far down the page I am."
+      ]
+    },
+    {
+      "id": "product-3d-scroll",
+      "name": "3D product that turns as you scroll",
+      "ref": "patterns/product-3d-scroll.md",
+      "stack": "three",
+      "why": "a real 3D object should change pose as the reader scrolls",
+      "signals": [
+        [
+          "\\b(3d (product|model|object)|turntable|exploded view|product viewer|(model|product|object) (turns|rotates|spins))\\b",
+          5
+        ],
+        [
+          "\\b(rotate|spin|turn)s? (the )?(model|product|object)?[^.]{0,30}\\bscroll",
+          5
+        ]
+      ],
+      "examples": [
+        "A 3D product viewer: the headphones turn as I scroll.",
+        "An exploded view of the device."
+      ]
+    },
+    {
+      "id": "shader-background",
+      "name": "Shader background",
+      "ref": "patterns/shader-background.md",
+      "stack": "three",
+      "why": "a full-screen shader should paint a living background",
+      "signals": [
+        [
+          "\\b(shaders?|glsl|animated gradient|gradient mesh|flowing (background|gradient)|liquid (background|gradient)|noise background|generative background|fluid (background|gradient))\\b",
+          5
+        ]
+      ],
+      "examples": [
+        "An animated gradient shader behind the hero.",
+        "A flowing liquid background."
+      ]
+    },
+    {
+      "id": "magnetic-button",
+      "name": "Magnetic button",
+      "ref": "patterns/magnetic-button.md",
+      "stack": "vanilla",
+      "why": "a button should lean toward the pointer",
+      "signals": [
+        [
+          "\\b(magnetic|sticky button)\\b",
+          6
+        ],
+        [
+          "\\bbuttons?\\b[^.]{0,30}\\b(follows?|pulls?|leans?|toward|towards) (the )?(cursor|mouse|pointer)",
+          6
+        ]
+      ],
+      "examples": [
+        "A magnetic call to action button.",
+        "The button leans toward the mouse."
+      ]
+    },
+    {
+      "id": "cursor-follower",
+      "name": "Cursor follower",
+      "ref": "patterns/cursor-follower.md",
+      "stack": "vanilla",
+      "why": "a soft dot or ring should trail the pointer",
+      "signals": [
+        [
+          "\\b(custom cursor|cursor (follower|effect|trail|dot)|trailing (dot|cursor)|follows? (the )?(cursor|mouse|pointer))\\b",
+          6
+        ]
+      ],
+      "examples": [
+        "A custom cursor that trails the mouse.",
+        "A trailing dot that grows over links."
+      ]
+    },
+    {
+      "id": "tilt-spotlight-cards",
+      "name": "Tilt and spotlight cards",
+      "ref": "patterns/tilt-spotlight-cards.md",
+      "stack": "vanilla",
+      "why": "cards should tilt and a light should follow the pointer",
+      "signals": [
+        [
+          "\\b(tilt\\w*|3d hover|hover (glow|light|spotlight)|spotlight|glow (card|follows|that follows)|cards? (that )?(tilt|glow|light up))\\b",
+          5
+        ]
+      ],
+      "examples": [
+        "Feature cards that tilt on hover with a spotlight.",
+        "A glow follows the cursor across each card."
+      ]
+    },
+    {
+      "id": "bento-motion",
+      "name": "Bento grid with motion",
+      "ref": "patterns/bento-motion.md",
+      "stack": "vanilla",
+      "why": "an asymmetric grid of tiles should come in as a group",
+      "signals": [
+        [
+          "\\b(bento|feature grid|tiles? of different sizes|cards of different sizes)\\b",
+          5
+        ]
+      ],
+      "examples": [
+        "A bento grid of features.",
+        "Tiles of different sizes that come in together."
+      ]
+    },
+    {
+      "id": "page-transition",
+      "name": "Page transition",
+      "ref": "patterns/page-transition.md",
+      "stack": "view-transitions",
+      "why": "moving between pages should feel continuous",
+      "signals": [
+        [
+          "\\b(page transitions?|between pages|route transitions?|smooth navigation|fade between pages)\\b",
+          6
+        ]
+      ],
+      "examples": [
+        "Smooth page transitions between the pages.",
+        "A fade between pages when I navigate."
+      ]
+    },
+    {
+      "id": "shared-element-morph",
+      "name": "Shared element morph",
+      "ref": "patterns/shared-element-morph.md",
+      "stack": "view-transitions",
+      "why": "a card should grow into its detail page",
+      "signals": [
+        [
+          "\\b(shared[- ]element|hero morph|case stud(y|ies)? transition)\\b",
+          6
+        ],
+        [
+          "\\b(card|thumbnail|poster|image|photo)s?\\b[^.]{0,20}\\b(grows?|expands?|morphs?|turns? into|opens? into)\\b[^.]{0,30}\\b(page|hero|detail|full)",
+          6
+        ]
+      ],
+      "examples": [
+        "The clicked thumbnail grows into the hero of the case study page.",
+        "A shared element transition from the card to its page."
+      ]
+    },
+    {
+      "id": "layout-reorder",
+      "name": "Layout change: filter, sort, reorder",
+      "ref": "patterns/layout-reorder.md",
+      "stack": "view-transitions",
+      "why": "items should glide to their new places when the layout changes",
+      "signals": [
+        [
+          "\\b(filter\\w*|sort\\w*|re-?order\\w*|rearrang\\w*|shuffl\\w*)\\b[^.]{0,60}\\b(cards?|grid|list|items?|tiles?|gallery)\\b",
+          4
+        ],
+        [
+          "\\b(cards?|grid|list|items?|tiles?)\\b[^.]{0,40}\\b(filter\\w*|sort\\w*|re-?order\\w*|rearrang\\w*|shuffl\\w*)",
+          4
+        ],
+        [
+          "\\b(layout animation|drag to reorder)\\b",
+          5
+        ]
+      ],
+      "examples": [
+        "Filter the project cards by tag and let them rearrange smoothly.",
+        "Sorting the list should reorder the cards with a glide."
+      ]
+    },
+    {
+      "id": "theme-toggle-transition",
+      "name": "Theme toggle transition",
+      "ref": "patterns/theme-toggle-transition.md",
+      "stack": "view-transitions",
+      "why": "the dark and light switch should crossfade, not flash",
+      "signals": [
+        [
+          "\\b(dark mode|dark/light|light and dark|theme (toggle|switch\\w*)|toggle (the )?theme|mode switch|day/night)\\b",
+          5
+        ]
+      ],
+      "examples": [
+        "A dark mode toggle that transitions smoothly.",
+        "A theme switch between light and dark."
+      ]
+    },
+    {
+      "id": "section-colour-shift",
+      "name": "Section colour shift",
+      "ref": "patterns/section-colour-shift.md",
+      "stack": "vanilla",
+      "why": "the page colours should change with each chapter",
+      "signals": [
+        [
+          "\\b(background|colou?r|palette)s? (changes?|shifts?|switch\\w*|fades?)\\b[^.]{0,40}\\b(section|chapter|scroll)",
+          6
+        ],
+        [
+          "\\b(per|each|every) (section|chapter)\\b[^.]{0,30}\\b(colou?r|palette|mood)",
+          6
+        ],
+        [
+          "\\bcolou?r (per|by) (section|chapter)\\b",
+          6
+        ],
+        [
+          "\\b(colou?r|palette|mood)s?\\b[^.]{0,30}\\b(per|for each|for every|by) (section|chapter)\\b",
+          6
+        ]
+      ],
+      "examples": [
+        "The background colour changes as you scroll from chapter to chapter.",
+        "A different palette for each section."
+      ]
+    },
+    {
+      "id": "scroll-snap-carousel",
+      "name": "Scroll-snap carousel",
+      "ref": "patterns/scroll-snap-carousel.md",
+      "stack": "vanilla",
+      "why": "a row of cards should swipe sideways and snap into place",
+      "signals": [
+        [
+          "\\b(carousel|slider|swipe (row|gallery)|snap scroll\\w*|scroll[- ]snap|testimonials? slider)\\b",
+          5
+        ]
+      ],
+      "examples": [
+        "A testimonials carousel that swipes on phones.",
+        "A swipe row of case studies with snap scrolling."
+      ]
+    },
+    {
+      "id": "svg-line-draw",
+      "name": "SVG line drawing",
+      "ref": "patterns/svg-line-draw.md",
+      "stack": "svg",
+      "why": "a line or outline should draw itself",
+      "signals": [
+        [
+          "\\b(draws? (itself|on)|line draws?|draw[- ]on|self[- ]drawing|handwrit\\w+|outline (animation|draws?))\\b",
+          5
+        ],
+        [
+          "\\b(path|route|line|stroke|underline)s?\\b[^.]{0,20}\\b(draw|trace)\\w*",
+          5
+        ]
+      ],
+      "examples": [
+        "The line draws itself as it comes into view.",
+        "A route that traces across the map on scroll."
+      ]
+    },
+    {
+      "id": "lottie-rive-spot",
+      "name": "Lottie or Rive animation spot",
+      "ref": "patterns/lottie-rive-spot.md",
+      "stack": "players",
+      "why": "a designer-made animation should play where it is needed",
+      "signals": [
+        [
+          "\\b(lottie|rive|dotlottie|after effects|bodymovin|animated icons?|interactive (illustration|mascot)|state machine)\\b",
+          5
+        ]
+      ],
+      "examples": [
+        "Three animated icons exported from After Effects as Lottie.",
+        "An interactive mascot built in Rive."
+      ]
+    },
+    {
+      "id": "particles-form",
+      "name": "Dust that forms a picture",
+      "ref": "patterns/particles-form.md",
+      "stack": "particles",
+      "why": "dust or dots should assemble into a product, logo or face",
+      "signals": [
+        [
+          "\\b(dust|particles?|halftone|stipple|pointilli\\w*)\\b[^.]{0,60}\\b(form|forms|become|becomes|assembl\\w+|made of|dissolv\\w+|turn)",
+          5
+        ],
+        [
+          "\\bmade (out )?of (dust|dots|particles)",
+          5
+        ],
+        [
+          "\\b(rises?|appears?|forms?|built|assembl\\w+)\\b[^.]{0,20}\\b(from|out of|of) (the same |a cloud of |fine )?(dust|dots|particles|sand|specks)",
+          5
+        ]
+      ],
+      "examples": [
+        "Particles that form my logo.",
+        "A halftone portrait made of dots."
+      ]
+    }
+  ]
+}
