@@ -57,3 +57,6 @@ Thumbs.db
 
 # Separate project file; not part of PRIME
 /AI_Server.py
+
+# Temporary development files
+_replace_fixed_caps.py
