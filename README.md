@@ -1,73 +1,184 @@
-# PRIME
+# PRIME V2
 
-PRIME is a local-first personal AI assistant built around a locally hosted, OpenAI-compatible language model. The current repository contains the PRIME V1 implementation; PRIME V2 will be developed separately.
+PRIME is a local-first, model-driven personal assistant built around an independently running llama.cpp server. The model is responsible for understanding requests and choosing capabilities; the Python harness provides memory, skills, tools, integrations, permissions, and the user interface.
 
-## Requirements
+V2 is an independent implementation. It does not depend on the V1 runtime.
 
-- Windows 10/11
-- Python version compatible with the packages in `requirements.txt`
-- A locally installed `llama-server.exe` build
-- A compatible GGUF model
-- Optional: Google API credentials for Gmail, Drive, and Calendar integrations; Telegram bot credentials if Telegram is enabled
+## Principles
 
-## Local setup
+- **The model is the brain:** no separate keyword-based agent planner.
+- **Local-first:** conversation handling, memory, skills, and local execution run on the user's machine.
+- **One tool execution path:** native and MCP tools use a unified executor.
+- **Progressive skills:** specialist instructions are loaded when needed.
+- **Explicit permissions:** sensitive operations and external side effects require approval.
+- **Verified outcomes:** PRIME should report success only when the handler confirms it.
+- **Independent model server:** PRIME connects to llama.cpp; it does not install, configure, or manage the server.
 
-1. Create and activate a virtual environment:
+## Architecture
 
-   ```powershell
-   python -m venv venv
-   .\venv\Scripts\Activate.ps1
-   ```
+```text
+User
+ |
+ v
+Terminal interface / Voice interface
+ |
+ v
+Conversation session <------> Memory (SQLite)
+ |                 |
+ |                 +--------> Skills runtime (read-only skill library)
+ |
+ +----> llama.cpp adapter <----> Existing llama.cpp server <----> Local model
+ |
+ +----> Unified ToolExecutor
+          |-- Native tools
+          |    |-- Memory
+          |    |-- Skills
+          |    |-- Workspace / terminal
+          |    |-- Gmail / Calendar / Drive
+          |
+          +-- Configured local MCP stdio servers
+```
 
-2. Install dependencies:
+See [docs/architecture.md](docs/architecture.md) for module responsibilities and request lifecycle.
 
-   ```powershell
-   python -m pip install --upgrade pip
-   pip install -r requirements.txt
-   ```
+## Project structure
 
-3. Create your local configuration:
+```text
+prime_v2/
+├── app.py
+├── prime.py
+├── memory.py
+├── skill_runtime.py
+├── tools.py
+├── workspace_tools.py
+├── voice.py
+├── voice_mode.py
+├── integrations/
+│   ├── gmail.py
+│   ├── calendar.py
+│   ├── drive.py
+│   └── google_tools.py
+├── scripts/
+│   └── connect_google.py
+├── skills/
+│   └── INDEX.md
+├── tests/
+├── docs/
+├── data/                 # local runtime data; do not commit
+├── workspace/            # local workspace; do not commit contents
+├── mcp_servers.example.json
+├── requirements.txt
+└── README.md
+```
 
-   ```powershell
-   Copy-Item .env.example .env
-   ```
+## Quick start (Windows PowerShell)
 
-   Edit `.env` for your local model endpoint, workspace, voice settings, and optional integrations. Never commit the real `.env` file or provider credentials.
+Requirements: Windows 10/11, Python 3.10+ (Python 3.11 64-bit recommended), and an independently running llama.cpp server exposing its OpenAI-compatible API.
 
-4. Start a compatible local model server. The default endpoint in `.env.example` is `http://127.0.0.1:9931`. The included `start_llama_server.bat` is an example launcher; edit its llama.cpp executable path for your machine.
+From the project root:
 
-5. Start PRIME:
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+$env:PRIME_BASE_URL = "http://127.0.0.1:9931"
+python .\app.py
+```
 
-   ```powershell
-   .\start_prime.bat
-   ```
+If PowerShell activation is restricted, use the environment's interpreter directly:
 
-6. Run automated checks:
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe .\app.py
+```
 
-   ```powershell
-   .\test_prime.bat
-   ```
+Detailed instructions, configuration, integrations, and troubleshooting: [docs/setup.md](docs/setup.md).
 
-## Project layout
+## llama.cpp connection
 
-- `prime_core.py` — main application entry point and conversation loop.
-- `core/` — memory/RAG, permissions, tool catalogue/registry, and error journal.
-- `capabilities/` — filesystem, terminal, desktop, document, and capability implementations.
-- `interface/` — terminal UI and voice input/output.
-- `prime_workspace/integrations/` — Gmail, Drive, Calendar, and Telegram connectors.
-- `prime_workspace/skills/` — on-demand skill library.
-- `resources/tests/` — automated tests.
-- `resources/benchmarks/` — benchmark harness and recorded results.
-- `resources/docs/` — architecture and operating/testing documentation.
+Default endpoint: `http://127.0.0.1:9931`
 
-## Security and repository boundaries
+PRIME uses:
+- `GET /v1/models`
+- `POST /v1/chat/completions`
 
-- Keep `.env`, OAuth client secrets, access tokens, Telegram bot tokens, and other credentials private.
-- Runtime databases, logs, local integration state, model weights, virtual environments, and backups are excluded by `.gitignore`.
-- `.env.example` contains configuration names and safe example defaults only. Replace values locally as needed.
-- `AI_Server.py` belongs to a separate project and is intentionally excluded from this PRIME repository.
-- Do not commit personal workspace data or provider authentication state.
+Optional environment variables:
+- `PRIME_BASE_URL`: server base URL.
+- `PRIME_API_KEY`: API key if required by the server.
+- `PRIME_DB_PATH`: override the SQLite database path.
+- `PRIME_PIPER_MODEL`: path to a local Piper ONNX voice model.
 
-## Project status
+PRIME does not download models or manage llama.cpp server lifecycle.
 
-This repository preserves the existing PRIME V1 codebase for reference. PRIME V2 is intended to be a clean, separately designed implementation rather than an in-place rewrite of this codebase.
+## Core capabilities
+
+### Memory
+SQLite-backed active and extended memory. The model-facing memory operations are store, update, and retrieve. See [docs/memory-architecture.md](docs/memory-architecture.md).
+
+### Skills
+A compact skill index is available at startup; specialist instructions and resources are loaded on demand. See [docs/skills-architecture.md](docs/skills-architecture.md).
+
+### Tools and MCP
+Native and configured MCP tools share the ToolExecutor. Current MCP transport is local stdio. See [docs/tools-and-mcp.md](docs/tools-and-mcp.md).
+
+### Workspace
+Workspace read/write and terminal capabilities are provided through workspace tools. File operations are constrained by the workspace boundary; terminal execution requires approval.
+
+### Google
+Gmail, Calendar, and Drive integrations are included and require local OAuth setup. See [docs/setup.md](docs/setup.md).
+
+### Voice
+Optional microphone, transcription, and speech synthesis pipeline. Voice requires local model assets and audio hardware. See [docs/voice-and-interruption.md](docs/voice-and-interruption.md).
+
+## Terminal commands
+
+| Command | Purpose |
+|---|---|
+| `/help` | Show available commands |
+| `/memory` | Inspect memory |
+| `/clear` | Clear current conversation history (not saved memory) |
+| `/models` | List server models |
+| `/tools` | List available tools |
+| `/voice` | Enter voice mode |
+| `/quit` | Exit PRIME |
+
+## Tests
+
+Run from the project root:
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+Automated tests do not replace live verification of llama.cpp, OAuth accounts, MCP servers, microphones, or speakers.
+
+## Security and Git hygiene
+
+Do not commit:
+- `.venv/`, `venv/`, Python caches.
+- Local SQLite databases or other runtime data.
+- Local workspace contents.
+- `.env` files, OAuth secrets, access tokens, or private `mcp_servers.json`.
+
+Review `git status` and staged filenames before every commit.
+
+## Current limitations
+
+- llama.cpp must be installed, configured, and started separately.
+- MCP currently uses local stdio transport; HTTP transport is not implemented.
+- There is no built-in web-search engine. A configured MCP server or another integration must provide external search. The research skill is guidance, not an internet connection.
+- Google features require valid OAuth configuration and authorization.
+- Voice requires separately supplied model assets and compatible audio hardware.
+- Memory uses SQLite, not embeddings or a vector database; there is no automatic conversation-wide extraction pipeline.
+- GitHub integration is not included.
+- A passing test suite does not establish that every external service is configured in a particular environment.
+
+## Documentation map
+
+- [Architecture](docs/architecture.md)
+- [Installation and setup](docs/setup.md)
+- [Memory](docs/memory-architecture.md)
+- [Skills](docs/skills-architecture.md)
+- [Tools and MCP](docs/tools-and-mcp.md)
+- [Voice and interruption](docs/voice-and-interruption.md)

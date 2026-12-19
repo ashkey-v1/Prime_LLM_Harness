@@ -1,1 +1,0 @@
-"""PRIME application integrations."""
