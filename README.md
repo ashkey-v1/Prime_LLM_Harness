@@ -35,6 +35,7 @@ Conversation session <------> Memory (SQLite)
           |    |-- Skills
           |    |-- Workspace / terminal
           |    |-- Gmail / Calendar / Drive
+          |    |-- Web search / page fetch
           |
           +-- Configured local MCP stdio servers
 ```
@@ -122,6 +123,9 @@ A compact skill index is available at startup; specialist instructions and resou
 ### Tools and MCP
 Native and configured MCP tools share the ToolExecutor. Current MCP transport is local stdio. See [docs/tools-and-mcp.md](docs/tools-and-mcp.md).
 
+### Web research
+PRIME has read-only web search and selective page extraction. The model chooses when to research, which queries to run, and which pages to inspect; Python handles parallel requests, bounded extraction, caching, and URL safety checks. External research remains opt-in. See [docs/web-research.md](docs/web-research.md).
+
 ### Workspace
 Workspace read/write and terminal capabilities are provided through workspace tools. File operations are constrained by the workspace boundary; terminal execution requires approval.
 
@@ -167,7 +171,7 @@ Review `git status` and staged filenames before every commit.
 
 - llama.cpp must be installed, configured, and started separately.
 - MCP currently uses local stdio transport; HTTP transport is not implemented.
-- There is no built-in web-search engine. A configured MCP server or another integration must provide external search. The research skill is guidance, not an internet connection.
+- Web search uses Bing's public HTML results and lightweight page extraction; it is not a full browser and some sites may block automated access. See [docs/web-research.md](docs/web-research.md).
 - Google features require valid OAuth configuration and authorization.
 - Voice requires separately supplied model assets and compatible audio hardware.
 - Memory uses SQLite, not embeddings or a vector database; there is no automatic conversation-wide extraction pipeline.
@@ -181,4 +185,5 @@ Review `git status` and staged filenames before every commit.
 - [Memory](docs/memory-architecture.md)
 - [Skills](docs/skills-architecture.md)
 - [Tools and MCP](docs/tools-and-mcp.md)
+- [Web research](docs/web-research.md)
 - [Voice and interruption](docs/voice-and-interruption.md)

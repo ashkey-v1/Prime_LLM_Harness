@@ -21,6 +21,19 @@ OpenAI-compatible `tool` messages.
 2. Execute: the executor invokes the selected native or MCP handler.
 3. Verify: the result or error is returned to PRIME, which forms the response.
 
+## Built-in web research
+
+The read-only web_search and web_fetch tools are registered as native
+capabilities with the same ToolExecutor. The model chooses when to research,
+which queries to run, and which result pages to fetch. Searches and selected
+page fetches can run concurrently; results are bounded and cached. Search
+snippets are discovery leads, not verified evidence.
+
+External research is opt-in. The model is instructed to stop when the evidence
+is sufficient and cite the pages it actually inspected. See
+[web-research.md](web-research.md) for limits, provider details, and safety
+behavior.
+
 ## MCP configuration
 
 Copy `mcp_servers.example.json` to `mcp_servers.json` and configure only

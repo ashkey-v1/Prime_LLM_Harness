@@ -8,3 +8,8 @@ faster-whisper
 piper-tts
 sounddevice
 numpy
+
+# Faster-Whisper CUDA 12 runtime dependencies (Windows only; no CPU fallback).
+nvidia-cublas-cu12; sys_platform == "win32"
+nvidia-cuda-runtime-cu12; sys_platform == "win32"
+nvidia-cudnn-cu12; sys_platform == "win32"

@@ -24,6 +24,7 @@ flowchart TD
     TE --> MCP[Configured MCP stdio Servers]
     N --> W[Workspace and Terminal]
     N --> G[Gmail / Calendar / Drive]
+    N --> WR[Web Search and Page Fetch]
 ```
 
 ## 3. Module responsibilities
@@ -35,6 +36,7 @@ flowchart TD
 | `memory.py` | SQLite persistence, retrieval, revisions, active-memory lifecycle |
 | `skill_runtime.py` | Skill discovery and validated, read-only skill loading |
 | `tools.py` | Unified tool execution and MCP management |
+| `web_research.py` | Read-only web search, selective page extraction, caching, and URL safety |
 | `workspace_tools.py` | Workspace file and terminal operations |
 | `integrations/google_tools.py` | Registers Google capabilities with the executor |
 | `integrations/gmail.py` | Gmail connector |
@@ -120,7 +122,7 @@ See [skills-architecture.md](skills-architecture.md).
 
 ## 9. Tools and MCP
 
-Native tools and MCP tools are exposed through the unified ToolExecutor. Native capabilities include memory, skills, workspace operations, terminal execution, and Google services. Configured MCP servers add external capabilities.
+Native tools and MCP tools are exposed through the unified ToolExecutor. Native capabilities include memory, skills, workspace operations, terminal execution, Google services, and read-only web research. Configured MCP servers add external capabilities.
 
 Current MCP transport is local standard input/output (stdio). Tools are registered from configured servers and exposed using the MCP naming convention documented in [tools-and-mcp.md](tools-and-mcp.md). HTTP MCP transport is not implemented.
 
@@ -154,4 +156,4 @@ See [voice-and-interruption.md](voice-and-interruption.md).
 
 ## 14. Explicit exclusions and limitations
 
-The current design does not include a separate agent planner, keyword-based tool routing, vector database/embedding memory, automatic conversation-wide memory extraction, model-callable permanent memory deletion, HTTP MCP transport, built-in web search, GitHub integration, or llama.cpp lifecycle management. These are scope boundaries, not claims about future extensibility.
+The current design does not include a separate agent planner, keyword-based tool routing, vector database/embedding memory, automatic conversation-wide memory extraction, model-callable permanent memory deletion, HTTP MCP transport, full browser automation, GitHub integration, or llama.cpp lifecycle management. These are scope boundaries, not claims about future extensibility.

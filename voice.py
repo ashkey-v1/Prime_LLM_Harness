@@ -7,11 +7,28 @@ without optional audio packages or a configured voice model.
 from __future__ import annotations
 
 import os
+import sys
+import importlib.util
 import threading
 import time
 from pathlib import Path
 from typing import Any, Callable
 
+
+
+def _configure_cuda_dll_path() -> None:
+    """Expose pip-installed CUDA 12 DLL folders to CTranslate2 on Windows."""
+    if sys.platform != "win32":
+        return
+    dll_dirs = []
+    for package in ("cublas", "cuda_runtime", "cudnn"):
+        spec = importlib.util.find_spec(f"nvidia.{package}")
+        if spec and spec.submodule_search_locations:
+            folder = Path(next(iter(spec.submodule_search_locations))) / "bin"
+            if folder.is_dir():
+                dll_dirs.append(str(folder))
+    if dll_dirs:
+        os.environ["PATH"] = os.pathsep.join(dll_dirs) + os.pathsep + os.environ.get("PATH", "")
 
 
 class VoiceError(RuntimeError):
@@ -34,6 +51,7 @@ class VoicePipeline:
         self.sample_rate = sample_rate
         self.device = device
         self._whisper = None
+        self._whisper_device = None
         self._piper = None
         self._audio = None
         self._audio_lock = threading.Lock()
@@ -51,24 +69,17 @@ class VoicePipeline:
         if self._whisper is not None:
             return self._whisper
         try:
+            _configure_cuda_dll_path()
             from faster_whisper import WhisperModel
-        except Exception as exc:
-            raise VoiceError(f"Faster-Whisper is not installed: {exc}") from exc
-        try:
             self._whisper = WhisperModel(
                 self.whisper_model_name, device="cuda", compute_type="float16"
             )
+            self._whisper_device = "cuda"
             print("[VOICE] Faster-Whisper: NVIDIA CUDA / FP16")
-        except Exception as gpu_error:
-            try:
-                self._whisper = WhisperModel(
-                    self.whisper_model_name, device="cpu", compute_type="int8"
-                )
-                print(f"[VOICE] CUDA unavailable; using CPU / int8 ({gpu_error})")
-            except Exception as cpu_error:
-                raise VoiceError(
-                    f"Could not initialize Faster-Whisper on GPU or CPU: {cpu_error}"
-                ) from cpu_error
+        except Exception as exc:
+            raise VoiceError(
+                f"Faster-Whisper CUDA initialization failed (CPU fallback disabled): {exc}"
+            ) from exc
         return self._whisper
 
     def validate_output(self) -> None:
@@ -172,17 +183,25 @@ class VoicePipeline:
         if audio is None or not len(audio):
             return ""
         model = self._load_whisper()
-        try:
-            segments, _info = model.transcribe(
+
+        def run_transcription(active_model):
+            segments, _info = active_model.transcribe(
                 audio,
                 language=None,
                 vad_filter=True,
                 beam_size=1,
                 condition_on_previous_text=False,
             )
+            # Faster-Whisper yields a lazy generator; CUDA errors can occur here,
+            # after model.transcribe() has returned. Consume it inside this guard.
             return " ".join(segment.text.strip() for segment in segments).strip()
+
+        try:
+            return run_transcription(model)
         except Exception as exc:
-            raise VoiceError(f"Speech transcription failed: {exc}") from exc
+            raise VoiceError(
+                f"Speech transcription failed on NVIDIA CUDA (CPU fallback disabled): {exc}"
+            ) from exc
 
     def listen_and_transcribe(self, **kwargs) -> str:
         audio = self.listen_once(**kwargs)
@@ -213,38 +232,3 @@ class VoicePipeline:
             sd.play(samples, samplerate=voice.config.sample_rate, blocking=True)
         except Exception as exc:
             raise VoiceError(f"Piper speech playback failed: {exc}") from exc
-
-    def speak_interruptibly(self, text: str) -> str:
-        """Play TTS while listening for barge-in; return the interrupting utterance."""
-        finished = threading.Event()
-        playback_error: list[BaseException] = []
-        interrupted = threading.Event()
-
-        def playback():
-            try:
-                self.speak(text, cancel_event=interrupted)
-            except BaseException as exc:
-                playback_error.append(exc)
-            finally:
-                finished.set()
-
-        worker = threading.Thread(target=playback, name="prime-piper-playback", daemon=True)
-        worker.start()
-        def stop_for_barge_in():
-            interrupted.set()
-            self.stop_playback()
-
-        try:
-            audio = self.listen_once(
-                stop_event=finished,
-                start_timeout=None,
-                on_speech_start=stop_for_barge_in,
-            )
-            worker.join(timeout=2.0)
-            if playback_error:
-                raise VoiceError(str(playback_error[0])) from playback_error[0]
-            return self.transcribe(audio) if audio is not None else ""
-        finally:
-            self.stop_playback()
-            finished.set()
-            worker.join(timeout=2.0)
