@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "example-server": {
+      "enabled": false,
+      "command": "replace-with-server-command",
+      "args": [],
+      "env": {},
+      "cwd": "."
+    }
+  }
+}

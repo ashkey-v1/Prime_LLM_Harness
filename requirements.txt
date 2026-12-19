@@ -1,18 +1,10 @@
-python-dotenv
-rich
-uvicorn
-starlette
-mcp>=1,<2
-pyngrok
-numpy
-sounddevice==0.5.3
-faster-whisper
-piper-tts
 google-api-python-client
 google-auth-httplib2
 google-auth-oauthlib
 keyring
-# faster-whisper / CTranslate2 CUDA 12 runtime dependencies on Windows
-nvidia-cublas-cu12>=12,<13; platform_system == "Windows"
-nvidia-cuda-runtime-cu12>=12,<13; platform_system == "Windows"
-nvidia-cudnn-cu12>=9,<10; platform_system == "Windows"
+
+# Optional voice pipeline (/voice): local STT, TTS, and audio I/O.
+faster-whisper
+piper-tts
+sounddevice
+numpy

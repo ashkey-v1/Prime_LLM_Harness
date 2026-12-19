@@ -1,62 +1,13 @@
-# Local secrets and configuration
-.env
-.env.*
-!.env.example
-*.pem
-*.key
-*.p12
-*.pfx
-secrets/
-credentials/
-**/client_secret.json
-**/token.json
-**/credentials.json
-
-# Python environments and caches
-venv/
-.venv/
+# Local Python environment and generated files
+ venv/
 __pycache__/
 *.py[cod]
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-.coverage
-htmlcov/
-
-# Runtime data and local state
-capabilities/data/
-*.sqlite
-*.sqlite3
 *.db
-*.db-journal
-*.log
+*.db-shm
+*.db-wal
 
-# Large model weights
-resources/models/
-*.gguf
-*.onnx
+# Local MCP commands and credentials
+mcp_servers.json
 
-# Backups and temporary migration files
-resources/backups/
-*.bak
-*.bak-*
-*.pre_*.bak
-_replace_fixed_caps.py
-
-# Local integration state and installed packages
-prime_workspace/integrations/whatsapp_baileys/.env
-prime_workspace/integrations/whatsapp_baileys/auth_info/
-prime_workspace/integrations/whatsapp_baileys/node_modules/
-node_modules/
-
-# Local editor and operating-system files
-.vscode/
-.idea/
-.DS_Store
-Thumbs.db
-
-# Separate project file; not part of PRIME
-/AI_Server.py
-
-# Temporary development files
-_replace_fixed_caps.py
+# Workspace
+workspace/
