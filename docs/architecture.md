@@ -22,9 +22,8 @@ flowchart TD
     S <--> TE[Unified ToolExecutor]
     TE --> N[Native Tools]
     TE --> MCP[Configured MCP stdio Servers]
-    N --> W[Workspace and Terminal]
+    N --> W[Workspace file operations]
     N --> G[Gmail / Calendar / Drive]
-    N --> WR[Web Search and Page Fetch]
 ```
 
 ## 3. Module responsibilities
@@ -36,8 +35,7 @@ flowchart TD
 | `memory.py` | SQLite persistence, retrieval, revisions, active-memory lifecycle |
 | `skill_runtime.py` | Skill discovery and validated, read-only skill loading |
 | `tools.py` | Unified tool execution and MCP management |
-| `web_research.py` | Read-only web search, selective page extraction, caching, and URL safety |
-| `workspace_tools.py` | Workspace file and terminal operations |
+| `workspace_tools.py` | Workspace file operations |
 | `integrations/google_tools.py` | Registers Google capabilities with the executor |
 | `integrations/gmail.py` | Gmail connector |
 | `integrations/calendar.py` | Calendar connector |
@@ -122,15 +120,13 @@ See [skills-architecture.md](skills-architecture.md).
 
 ## 9. Tools and MCP
 
-Native tools and MCP tools are exposed through the unified ToolExecutor. Native capabilities include memory, skills, workspace operations, terminal execution, Google services, and read-only web research. Configured MCP servers add external capabilities.
+Native tools and MCP tools are exposed through the unified ToolExecutor. Native capabilities include memory, skills, workspace file operations, and Google services. Configured MCP servers add external capabilities.
 
 Current MCP transport is local standard input/output (stdio). Tools are registered from configured servers and exposed using the MCP naming convention documented in [tools-and-mcp.md](tools-and-mcp.md). HTTP MCP transport is not implemented.
 
-## 10. Workspace and terminal boundaries
+## 10. Workspace boundaries
 
-Workspace file operations are constrained to the configured workspace. Requests targeting paths outside that boundary require explicit approval. Terminal commands require explicit approval and use the configured shell; Windows PowerShell is the primary environment, with WSL support where configured.
-
-Approval must not silently bypass the workspace boundary.
+Workspace file operations are constrained to the configured workspace. Requests targeting paths outside that boundary require explicit approval. Approval must not silently bypass the workspace boundary.
 
 ## 11. Google services
 
@@ -148,7 +144,6 @@ See [voice-and-interruption.md](voice-and-interruption.md).
 
 - Skill access is read-only and confined to skill directories.
 - Workspace file access is confined to the workspace unless an outside operation is explicitly approved.
-- Terminal execution requires approval.
 - External side effects require approval.
 - MCP servers must be explicitly configured and trusted.
 - OAuth secrets, tokens, and private local configuration must remain outside source control.
@@ -156,4 +151,8 @@ See [voice-and-interruption.md](voice-and-interruption.md).
 
 ## 14. Explicit exclusions and limitations
 
-The current design does not include a separate agent planner, keyword-based tool routing, vector database/embedding memory, automatic conversation-wide memory extraction, model-callable permanent memory deletion, HTTP MCP transport, full browser automation, GitHub integration, or llama.cpp lifecycle management. These are scope boundaries, not claims about future extensibility.
+The current design does not include a separate agent planner, keyword-based tool routing, vector database/embedding memory, automatic conversation-wide memory extraction, model-callable permanent memory deletion, HTTP MCP transport, unrestricted browser automation, GitHub integration, or llama.cpp lifecycle management. These are scope boundaries, not claims about future extensibility.
+
+### Chrome browser
+
+`browser_tools.py` registers a lazy, Chrome-backed browser capability through Playwright. It uses the installed Chrome executable and a dedicated PRIME profile, supports up to 3 tabs, and exposes search, open, read, click, tab management, and approval-gated downloads. PRIME must only browse when the user explicitly requests web research, current information, or a download.

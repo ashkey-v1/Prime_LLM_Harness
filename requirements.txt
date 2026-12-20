@@ -13,3 +13,6 @@ numpy
 nvidia-cublas-cu12; sys_platform == "win32"
 nvidia-cuda-runtime-cu12; sys_platform == "win32"
 nvidia-cudnn-cu12; sys_platform == "win32"
+
+# Browser automation using the already-installed Google Chrome (no Chromium download).
+playwright>=1.50,<2

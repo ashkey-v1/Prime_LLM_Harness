@@ -84,14 +84,6 @@ class WorkspaceToolsTests(unittest.TestCase):
         self.assertEqual(result["content"], "approved")
         self.assertEqual(seen[0][0], "workspace_path_outside_root")
 
-    def test_terminal_tool_is_always_approval_gated(self):
-        executor = ToolExecutor(approval_callback=lambda name, args: False)
-        register_workspace_tools(executor, self.root, lambda name, args: False)
-        self.assertTrue(executor.requires_approval("terminal_run"))
-        result = executor.execute("terminal_run", {"command": "echo should-not-run"})
-        self.assertFalse(result["ok"])
-        self.assertIn("not approved", result["error"])
-
     def test_write_schema_requires_path_and_advertises_supported_operations(self):
         schema = WRITE_TOOL["function"]["parameters"]
         self.assertIn("path", schema["required"])
@@ -107,7 +99,7 @@ class WorkspaceToolsTests(unittest.TestCase):
         names = {item["function"]["name"] for item in executor.definitions}
         self.assertEqual(
             names,
-            {"workspace_read", "workspace_write", "workspace_generate_file", "terminal_run"},
+            {"workspace_read", "workspace_write", "workspace_generate_file"},
         )
 
     def test_generate_file_uses_separate_generator_and_verifies_output(self):
@@ -170,7 +162,7 @@ class WorkspaceToolsTests(unittest.TestCase):
         executor = ToolExecutor(approval_callback=lambda name, args: False)
         register_workspace_tools(executor, self.root)
         names = {item["function"]["name"] for item in executor.definitions}
-        self.assertEqual(names, {"workspace_read", "workspace_write", "terminal_run"})
+        self.assertEqual(names, {"workspace_read", "workspace_write"})
 
 
 if __name__ == "__main__":

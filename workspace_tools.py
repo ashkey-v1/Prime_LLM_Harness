@@ -1,15 +1,12 @@
-"""Workspace and terminal capabilities for PRIME V2.
+"""Workspace file capabilities for PRIME V2.
 
 File operations are confined to the configured workspace unless the user
-explicitly approves an outside-workspace path. Terminal commands always
-require explicit approval.
-"""
+explicitly approves an outside-workspace path. """
 from __future__ import annotations
 
 import os
 import re
 import shutil
-import subprocess
 import tempfile
 from pathlib import Path
 from typing import Any, Callable
@@ -88,25 +85,6 @@ GENERATE_FILE_TOOL = {
     }
 }
 
-
-TERMINAL_TOOL = {
-    "type": "function",
-    "function": {
-        "name": "terminal_run",
-        "description": "Run a command in Windows PowerShell or WSL. Every command requires explicit user approval. Default working directory is the PRIME workspace.",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "command": {"type": "string"},
-                "shell": {"type": "string", "enum": ["powershell", "wsl"]},
-                "cwd": {"type": "string"},
-                "timeout": {"type": "integer", "description": "Timeout in seconds, 1-300; defaults to 120."}
-            },
-            "required": ["command"],
-            "additionalProperties": False
-        }
-    }
-}
 
 _SKIP_DIRS = {".git", ".venv", "venv", "node_modules", "__pycache__", ".pytest_cache"}
 
@@ -361,35 +339,6 @@ class WorkspaceTools:
             "characters": len(content),
         }
 
-    def terminal(self, args: dict[str, Any]) -> dict[str, Any]:
-        command = args.get("command")
-        if not isinstance(command, str) or not command.strip():
-            raise ValueError("command must be a non-empty string.")
-        shell = args.get("shell", "powershell")
-        if shell not in {"powershell", "wsl"}:
-            raise ValueError("shell must be powershell or wsl.")
-        cwd = self._path(args.get("cwd"), default_root=True)
-        if not cwd.is_dir():
-            raise NotADirectoryError(str(cwd))
-        timeout = args.get("timeout", 120)
-        if type(timeout) is not int or not 1 <= timeout <= 300:
-            raise ValueError("timeout must be an integer from 1 to 300 seconds.")
-        argv = (
-            ["powershell.exe", "-NoLogo", "-NoProfile", "-NonInteractive", "-Command", command]
-            if shell == "powershell"
-            else ["wsl.exe", "--cd", str(cwd), "--exec", "sh", "-lc", command]
-        )
-        try:
-            result = subprocess.run(argv, cwd=str(cwd), capture_output=True, text=True,
-                                    encoding="utf-8", errors="replace", timeout=timeout, check=False)
-        except FileNotFoundError as exc:
-            raise RuntimeError(f"{shell} executable was not found.") from exc
-        except subprocess.TimeoutExpired as exc:
-            raise TimeoutError(f"Command exceeded {timeout} seconds.") from exc
-        return {"ok": result.returncode == 0, "operation": "terminal_run", "shell": shell,
-                "cwd": str(cwd), "returncode": result.returncode,
-                "stdout": result.stdout[-20000:], "stderr": result.stderr[-10000:]}
-
 
 def register_workspace_tools(
     executor: Any,
@@ -405,5 +354,4 @@ def register_workspace_tools(
             GENERATE_FILE_TOOL,
             lambda args: workspace.generate_file(args, generate_content),
         )
-    executor.register(TERMINAL_TOOL, workspace.terminal, requires_approval=True)
     return workspace

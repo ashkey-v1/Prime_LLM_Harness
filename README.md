@@ -33,9 +33,8 @@ Conversation session <------> Memory (SQLite)
           |-- Native tools
           |    |-- Memory
           |    |-- Skills
-          |    |-- Workspace / terminal
+          |    |-- Workspace file operations
           |    |-- Gmail / Calendar / Drive
-          |    |-- Web search / page fetch
           |
           +-- Configured local MCP stdio servers
 ```
@@ -123,60 +122,15 @@ A compact skill index is available at startup; specialist instructions and resou
 ### Tools and MCP
 Native and configured MCP tools share the ToolExecutor. Current MCP transport is local stdio. See [docs/tools-and-mcp.md](docs/tools-and-mcp.md).
 
-### Web research
-PRIME has read-only web search and selective page extraction. The model chooses when to research, which queries to run, and which pages to inspect; Python handles parallel requests, bounded extraction, caching, and URL safety checks. External research remains opt-in. See [docs/web-research.md](docs/web-research.md).
-
 ### Workspace
-Workspace read/write and terminal capabilities are provided through workspace tools. File operations are constrained by the workspace boundary; terminal execution requires approval.
+Workspace file inspection and editing are provided through workspace tools. File operations are constrained by the workspace boundary.
 
 ### Google
 Gmail, Calendar, and Drive integrations are included and require local OAuth setup. See [docs/setup.md](docs/setup.md).
 
-### Voice
-Optional microphone, transcription, and speech synthesis pipeline. Voice requires local model assets and audio hardware. See [docs/voice-and-interruption.md](docs/voice-and-interruption.md).
+### Chrome browser
 
-## Terminal commands
-
-| Command | Purpose |
-|---|---|
-| `/help` | Show available commands |
-| `/memory` | Inspect memory |
-| `/clear` | Clear current conversation history (not saved memory) |
-| `/models` | List server models |
-| `/tools` | List available tools |
-| `/voice` | Enter voice mode |
-| `/quit` | Exit PRIME |
-
-## Tests
-
-Run from the project root:
-
-```powershell
-.\.venv\Scripts\python.exe -m unittest discover -s tests -v
-```
-
-Automated tests do not replace live verification of llama.cpp, OAuth accounts, MCP servers, microphones, or speakers.
-
-## Security and Git hygiene
-
-Do not commit:
-- `.venv/`, `venv/`, Python caches.
-- Local SQLite databases or other runtime data.
-- Local workspace contents.
-- `.env` files, OAuth secrets, access tokens, or private `mcp_servers.json`.
-
-Review `git status` and staged filenames before every commit.
-
-## Current limitations
-
-- llama.cpp must be installed, configured, and started separately.
-- MCP currently uses local stdio transport; HTTP transport is not implemented.
-- Web search uses Bing's public HTML results and lightweight page extraction; it is not a full browser and some sites may block automated access. See [docs/web-research.md](docs/web-research.md).
-- Google features require valid OAuth configuration and authorization.
-- Voice requires separately supplied model assets and compatible audio hardware.
-- Memory uses SQLite, not embeddings or a vector database; there is no automatic conversation-wide extraction pipeline.
-- GitHub integration is not included.
-- A passing test suite does not establish that every external service is configured in a particular environment.
+PRIME uses the installed Google Chrome through Playwright, with a dedicated profile under `workspace/.browser_profile/`. Chrome starts only when browsing is first requested. It supports Bing web/news search, navigation, page reading, link following, tab management, and approval-gated downloads. It is limited to 3 active tabs and returns at most 5 search results (3 by default). No separate Chromium download is required.
 
 ## Documentation map
 
@@ -185,5 +139,4 @@ Review `git status` and staged filenames before every commit.
 - [Memory](docs/memory-architecture.md)
 - [Skills](docs/skills-architecture.md)
 - [Tools and MCP](docs/tools-and-mcp.md)
-- [Web research](docs/web-research.md)
 - [Voice and interruption](docs/voice-and-interruption.md)

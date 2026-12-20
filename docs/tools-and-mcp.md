@@ -21,19 +21,6 @@ OpenAI-compatible `tool` messages.
 2. Execute: the executor invokes the selected native or MCP handler.
 3. Verify: the result or error is returned to PRIME, which forms the response.
 
-## Built-in web research
-
-The read-only web_search and web_fetch tools are registered as native
-capabilities with the same ToolExecutor. The model chooses when to research,
-which queries to run, and which result pages to fetch. Searches and selected
-page fetches can run concurrently; results are bounded and cached. Search
-snippets are discovery leads, not verified evidence.
-
-External research is opt-in. The model is instructed to stop when the evidence
-is sufficient and cite the pages it actually inspected. See
-[web-research.md](web-research.md) for limits, provider details, and safety
-behavior.
-
 ## MCP configuration
 
 Copy `mcp_servers.example.json` to `mcp_servers.json` and configure only
@@ -52,7 +39,7 @@ their existing operation-specific validation and behavior.
 The MCP process is started by PRIME and closed when PRIME exits. PRIME does not
 start, stop, or configure the llama.cpp server.
 
-## Terminal
+## Available tools
 
 - `/tools` lists the actual tool definitions available to the model.
 - MCP tools are namespaced as `mcp__<server>__<tool>` to avoid name collisions.
@@ -75,3 +62,17 @@ configuration remains in the existing project-level
 capabilities/data/gmail/client_secret.json; tokens remain in Windows Credential
 Manager. Run scripts/connect_google.py with the V2 environment to authorize
 each service. Writes and external side effects require approval.
+
+## Chrome browser
+
+PRIME exposes a native Chrome browser capability only when the user explicitly requests web research, current information, or a download. The backend uses the installed Google Chrome executable through Playwright; it does not download a second Chromium browser. A dedicated profile is stored in the ignored `workspace/.browser_profile/` directory, and Chrome starts lazily on first browser use.
+
+- `browser_search(query, max_results?)`: Bing web search in Chrome, or Bing News when news=true; 3 results by default, hard maximum 5. Latest-news requests use news=true and should open/read selected articles.
+- `browser_open(url, new_tab?)`: navigate to a public HTTP(S) page.
+- `browser_read(tab?)`: read up to 16,000 characters and return up to 25 numbered links.
+- `browser_click(link_index, tab?, new_tab?)`: follow a numbered link from the last page read in that tab.
+- `browser_tabs()`: list open tabs.
+- `browser_close_tab(tab)`: close a tab.
+- `browser_download(url, filename?)`: save a file under `workspace/downloads/`; requires approval, is limited to 25 MB, and blocks common executable/script extensions.
+
+The browser is limited to 3 active tabs. Local/private/reserved IP destinations are blocked for navigations and intercepted network requests. Browsing is not automatic; the system prompt requires an explicit user request.
