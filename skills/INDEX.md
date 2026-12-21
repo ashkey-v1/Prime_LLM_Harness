@@ -19,6 +19,9 @@ Compact startup catalogue. PRIME sees only these IDs and one-line descriptions; 
 ### research-knowledge
 - **Purpose:** Investigate questions, verify current facts, evaluate sources and synthesize traceable evidence for technical and practical decisions.
 
+### reverse-engineer-anything
+- **Purpose:** Investigate shipped applications, binaries, packages, firmware, Android/JVM/.NET artifacts, Electron apps and recorded runtime/network evidence using REA; distinguish observations, inferences and unknowns.
+
 ### software-engineering
 - **Purpose:** Engineer application software and developer tools through architecture, implementation, debugging, testing, review and maintenance.
 

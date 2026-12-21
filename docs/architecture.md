@@ -33,6 +33,7 @@ flowchart TD
 | `app.py` | Entry point, startup, terminal interface, command handling, shutdown |
 | `prime.py` | Conversation/session behavior, model adapter, streaming, memory tool handling |
 | `memory.py` | SQLite persistence, retrieval, revisions, active-memory lifecycle |
+| `automatic_memory.py` | Local conversation journal and deferred important-memory consolidation |
 | `skill_runtime.py` | Skill discovery and validated, read-only skill loading |
 | `tools.py` | Unified tool execution and MCP management |
 | `workspace_tools.py` | Workspace file operations |
@@ -106,7 +107,9 @@ Memory is stored in SQLite. It has two logical layers:
 
 The model-facing operations are `store`, `update`, and `retrieve`. Revision tracking preserves prior versions. There is no model-callable permanent-delete operation.
 
-Memory does not currently depend on vector embeddings or a vector database. It should not be described as an automatic conversation-wide extraction system.
+Completed turns are appended to a small SQLite journal after the response has finished. This capture performs no model inference. At shutdown, or on the next startup after an interrupted session, one bounded batch is reviewed by the existing local model; only durable, high-importance details are saved. Journal rows are deleted after successful consolidation. This work never runs in the active response-generation path.
+
+Memory does not depend on vector embeddings or a vector database.
 
 See [memory-architecture.md](memory-architecture.md).
 
@@ -123,6 +126,10 @@ See [skills-architecture.md](skills-architecture.md).
 Native tools and MCP tools are exposed through the unified ToolExecutor. Native capabilities include memory, skills, workspace file operations, and Google services. Configured MCP servers add external capabilities.
 
 Current MCP transport is local standard input/output (stdio). Tools are registered from configured servers and exposed using the MCP naming convention documented in [tools-and-mcp.md](tools-and-mcp.md). HTTP MCP transport is not implemented.
+
+### REA gateway
+
+The optional REA server is configured in the ignored local mcp_servers.json. Because REA advertises a large catalogue, PRIME can use gateway mode: the model sees only find_tools, get_tool_schema, and call_tool, while the manager retains the complete upstream catalogue behind those functions. The gateway retrieves the selected tool's actual schema on demand and preserves the upstream read-only annotations for PRIME's approval policy. See [reverse-engineer-anything.md](reverse-engineer-anything.md).
 
 ## 10. Workspace boundaries
 
@@ -151,7 +158,7 @@ See [voice-and-interruption.md](voice-and-interruption.md).
 
 ## 14. Explicit exclusions and limitations
 
-The current design does not include a separate agent planner, keyword-based tool routing, vector database/embedding memory, automatic conversation-wide memory extraction, model-callable permanent memory deletion, HTTP MCP transport, unrestricted browser automation, GitHub integration, or llama.cpp lifecycle management. These are scope boundaries, not claims about future extensibility.
+The current design does not include a separate agent planner, keyword-based tool routing, vector database/embedding memory, continuous or in-stream memory extraction, model-callable permanent memory deletion, HTTP MCP transport, unrestricted browser automation, GitHub integration, or llama.cpp lifecycle management. These are scope boundaries, not claims about future extensibility.
 
 ### Chrome browser
 

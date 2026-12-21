@@ -8,7 +8,7 @@ import io
 import json
 from pathlib import Path
 
-PROJECT_DIR = Path(__file__).resolve().parents[2]
+PROJECT_DIR = Path(__file__).resolve().parents[1]
 CLIENT_SECRET_FILE = PROJECT_DIR / "capabilities" / "data" / "gmail" / "client_secret.json"
 KEYRING_SERVICE = "PRIME-Google-Drive"
 KEYRING_USERNAME = "oauth-token"

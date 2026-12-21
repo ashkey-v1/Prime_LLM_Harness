@@ -242,6 +242,18 @@ class MCPStdioServer:
             self.process.wait(timeout=2)
         except Exception:
             self.process.kill()
+            try:
+                self.process.wait(timeout=2)
+            except Exception:
+                pass
+        for stream in (self.process.stdin, self.process.stdout):
+            if stream is not None:
+                try:
+                    stream.close()
+                except Exception:
+                    pass
+        if self._reader.is_alive():
+            self._reader.join(timeout=1)
 
 
 class MCPManager:
@@ -252,7 +264,7 @@ class MCPManager:
         self.errors: dict[str, str] = {}
 
     def connect_config(self, config_path: str | Path, executor: ToolExecutor) -> None:
-        path = Path(config_path)
+        path = Path(config_path).expanduser().resolve()
         if not path.is_file():
             return
         config = json.loads(path.read_text(encoding="utf-8"))
@@ -265,16 +277,32 @@ class MCPManager:
             registered: list[str] = []
             server: MCPStdioServer | None = None
             try:
+                cwd_value = settings.get("cwd")
+                if cwd_value is not None and not isinstance(cwd_value, str):
+                    raise ValueError(f"MCP server {server_id} cwd must be a string.")
+                cwd = None
+                if isinstance(cwd_value, str) and cwd_value.strip():
+                    cwd_path = Path(cwd_value).expanduser()
+                    if not cwd_path.is_absolute():
+                        cwd_path = path.parent / cwd_path
+                    cwd = str(cwd_path.resolve())
+
                 server = MCPStdioServer(
                     server_id,
                     settings.get("command", ""),
                     settings.get("args", []),
                     env=settings.get("env"),
-                    cwd=settings.get("cwd"),
+                    cwd=cwd,
                     timeout=float(settings.get("timeout", 15.0)),
                 )
-                for item in server.list_tools():
-                    registered.append(self._register_mcp_tool(server, item, executor))
+                server_tools = server.list_tools()
+                if settings.get("gateway", False):
+                    registered.extend(self._register_mcp_gateway(
+                        server, server_tools, executor
+                    ))
+                else:
+                    for item in server_tools:
+                        registered.append(self._register_mcp_tool(server, item, executor))
                 self.servers[server_id] = server
             except Exception as exc:
                 self.errors[server_id] = f"{type(exc).__name__}: {exc}"
@@ -313,6 +341,128 @@ class MCPManager:
             requires_approval=requires_approval,
         )
         return exposed_name
+
+    @staticmethod
+    def _register_mcp_gateway(
+        server: MCPStdioServer,
+        items: list[dict[str, Any]],
+        executor: ToolExecutor,
+    ) -> list[str]:
+        """Expose a large MCP catalogue through three context-light discovery tools."""
+        catalogue = {
+            item["name"]: item for item in items
+            if isinstance(item, dict)
+            and isinstance(item.get("name"), str)
+            and item["name"].strip()
+        }
+        safe_server = re.sub(r"[^A-Za-z0-9_-]", "_", server.server_id)
+        prefix = f"mcp__{safe_server}__"
+
+        def register(name: str, description: str, schema: dict[str, Any],
+                     handler: Callable[[dict[str, Any]], dict[str, Any]]) -> str:
+            exposed = prefix + name
+            executor.register(
+                {"type": "function", "function": {
+                    "name": exposed,
+                    "description": description,
+                    "parameters": schema,
+                }},
+                handler,
+                requires_approval=False,
+            )
+            return exposed
+
+        find_schema = {
+            "type": "object",
+            "properties": {
+                "query": {"type": "string", "description": "Search REA tool names and descriptions."},
+                "limit": {"type": "integer", "minimum": 1, "maximum": 20, "default": 10},
+            },
+            "required": ["query"],
+            "additionalProperties": False,
+        }
+        schema_schema = {
+            "type": "object",
+            "properties": {"name": {"type": "string", "description": "Exact REA tool name returned by find_tools."}},
+            "required": ["name"],
+            "additionalProperties": False,
+        }
+        call_schema = {
+            "type": "object",
+            "properties": {
+                "name": {"type": "string", "description": "Exact REA tool name."},
+                "arguments": {"type": "object", "description": "Arguments matching the schema returned by get_tool_schema.", "additionalProperties": True},
+            },
+            "required": ["name", "arguments"],
+            "additionalProperties": False,
+        }
+
+        def find_tools(args: dict[str, Any]) -> dict[str, Any]:
+            query = args.get("query")
+            if not isinstance(query, str) or not query.strip():
+                return {"ok": False, "error": "query must be a non-empty string."}
+            terms = [term.casefold() for term in query.split() if term]
+            limit = args.get("limit", 10)
+            if not isinstance(limit, int) or isinstance(limit, bool):
+                limit = 10
+            limit = max(1, min(20, limit))
+            ranked = []
+            for name, item in catalogue.items():
+                description = str(item.get("description") or "")
+                haystack = f"{name} {description}".casefold()
+                score = sum(3 if term in name.casefold() else 1 for term in terms if term in haystack)
+                if score:
+                    ranked.append((score, name, description, item.get("annotations") or {}))
+            ranked.sort(key=lambda row: (-row[0], row[1]))
+            return {
+                "ok": True,
+                "server": server.server_id,
+                "catalogue_size": len(catalogue),
+                "matches": [
+                    {"name": name, "description": description[:1200], "annotations": annotations}
+                    for _, name, description, annotations in ranked[:limit]
+                ],
+                "more_matches": max(0, len(ranked) - limit),
+            }
+
+        def get_tool_schema(args: dict[str, Any]) -> dict[str, Any]:
+            name = args.get("name")
+            item = catalogue.get(name) if isinstance(name, str) else None
+            if item is None:
+                return {"ok": False, "error": f"Unknown REA tool: {name!r}. Search with find_tools first."}
+            return {
+                "ok": True,
+                "name": name,
+                "description": str(item.get("description") or ""),
+                "inputSchema": item.get("inputSchema") or {
+                    "type": "object", "properties": {}, "additionalProperties": True
+                },
+                "annotations": item.get("annotations") or {},
+            }
+
+        def call_tool(args: dict[str, Any]) -> dict[str, Any]:
+            name, tool_args = args.get("name"), args.get("arguments")
+            if not isinstance(name, str) or name not in catalogue:
+                return {"ok": False, "error": f"Unknown REA tool: {name!r}. Search with find_tools first."}
+            if not isinstance(tool_args, dict):
+                return {"ok": False, "error": "arguments must be a JSON object."}
+            annotations = catalogue[name].get("annotations") or {}
+            read_only = annotations.get("readOnlyHint") is True
+            needs_approval = not read_only or annotations.get("destructiveHint") is True
+            if needs_approval:
+                approval_name = prefix + re.sub(r"[^A-Za-z0-9_-]", "_", name)
+                if executor.approval_callback is None or not executor.approval_callback(
+                    approval_name, tool_args
+                ):
+                    return {"ok": False, "error": "Execution was not approved by the user."}
+            return server.call_tool(name, tool_args)
+
+        names = [
+            register("find_tools", "Search REA's complete tool catalogue by capability. Use this first to discover the exact tool for the target; only matching tools are returned, keeping PRIME's model context small.", find_schema, find_tools),
+            register("get_tool_schema", "Get the exact input schema and safety annotations for one REA tool before calling it.", schema_schema, get_tool_schema),
+            register("call_tool", "Execute one discovered REA tool using its exact schema. Read-only tools follow their REA annotations; state-changing, runtime, destructive or unannotated tools require PRIME's normal user approval.", call_schema, call_tool),
+        ]
+        return names
 
     def close(self) -> None:
         for server in list(self.servers.values()):

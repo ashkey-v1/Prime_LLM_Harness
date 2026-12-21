@@ -2,14 +2,14 @@
 
 ## Design
 
-PRIME decides when memory is useful through the native OpenAI-compatible tool interface exposed by llama.cpp. Python does not inspect user phrases or run a second automatic extraction pass.
+PRIME keeps its existing SQLite memory store and lifecycle. Automatic memory is a small extension: completed conversation turns are recorded locally, then reviewed outside the active conversation path. There is no separate memory agent or service.
 
 ## Two stages
 
-- **Active memory:** compact summaries for personal and work context, loaded at conversation start.
-- **Extended memory:** detailed structured records, retrieved on demand through the model-callable memory tool.
+- **Active memory:** compact summaries for personal and work context, loaded into the conversation context.
+- **Extended memory:** detailed structured records retrieved on demand through the model-callable memory tool.
 
-Both stages live in one SQLite database. Active summaries are derived views of extended records, not a second source of truth.
+Both stages live in the same SQLite database. Active summaries are derived views of extended records, not a second source of truth.
 
 ## Database
 
@@ -17,8 +17,22 @@ Both stages live in one SQLite database. Active summaries are derived views of e
 - `work_memory` — projects, decisions, progress, and constraints.
 - `active_memory` — compact always-loaded summaries.
 - `memory_revisions` — previous snapshots and change descriptions.
+- `conversation_journal` — temporary, unprocessed completed chat turns.
 
 Records have an ID, domain, type, subject, JSON content, revision, timestamps, and source. A normalized type/subject pair is unique within each domain.
+
+## Automatic conversation memory
+
+1. After a successful assistant response, PRIME appends the user message and final assistant answer to `conversation_journal`.
+2. This is a small local SQLite write. It does not call the model, summarize text, create embeddings, or delay token generation.
+3. At normal shutdown, PRIME asks the existing local model to review one bounded batch. If PRIME was interrupted, the pending journal is recovered at the next startup.
+4. Only durable, high-importance details are eligible: stable preferences, project progress, decisions, constraints, and ongoing plans.
+5. Existing records are updated instead of duplicated. The affected active summary is refreshed once per domain.
+6. Journal rows are deleted only after successful consolidation. If extraction or storage fails, the journal remains queued for retry.
+
+The extractor is instructed to ignore casual questions, temporary details, speculation, and sensitive personal information. It also rejects low-importance candidates and obvious credential-like values. This is a conservative filter, not a guarantee that every possible sensitive detail can be recognized.
+
+The journal is local to PRIME's SQLite database. Unprocessed conversation text remains there until consolidation succeeds.
 
 ## Model-callable memory tool
 
@@ -44,11 +58,10 @@ If summary generation fails, stale active context is removed while extended reco
 
 ## Deliberate exclusions
 
-- No phrase-based memory triggers.
-- No automatic conversation-wide extraction or checkpoint pipeline.
+- No phrase-based triggers.
+- No model inference or summarization during response generation.
 - No embeddings or vector database.
-- No separate memory service or hidden planner.
-- No broad shell or operating-system tools.
+- No separate memory agent or service.
 - No model-callable permanent deletion.
 
-`MemoryStore` remains the low-level SQLite API. Application writes go through `MemoryLifecycle` so active summaries stay synchronized.
+`MemoryStore` remains the low-level SQLite API. `MemoryLifecycle` keeps active summaries synchronized. `AutomaticMemory` only journals completed turns and performs deferred consolidation through those existing components.

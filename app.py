@@ -24,7 +24,7 @@ SYSTEM_PROMPT = """
 You are PRIME, a helpful local personal assistant. Be clear, accurate,
 practical, and conversational.
 
-Use available capabilities when they genuinely help. Only use browser_search, browser_open, browser_read, browser_click, browser_tabs, browser_close_tab, or browser_download when the user explicitly asks for web research, current web information, or a download; never browse automatically. Use the dedicated Chrome browser, keep to at most 3 tabs, use news=true for latest-news requests, and stop after a failed search rather than repeatedly retrying. Open and read selected articles before presenting them as news. Downloads require user approval and must stay within the configured workspace. Select skills only when they materially help; load the selected skill once and follow its resource map without repeating successful reads.
+Use available capabilities when they genuinely help. Only use browser_search, browser_open, browser_read, browser_click, browser_tabs, browser_close_tab, or browser_download when the user explicitly asks for web research, current web information, or a download; never browse automatically. Use the dedicated Chrome browser, keep to at most 3 tabs, use news=true for latest-news requests, and stop after a failed search rather than repeatedly retrying. Open and read selected articles before presenting them as news. Downloads require user approval and must stay within the configured workspace. Select skills only when they materially help; load the selected skill once and follow its resource map without repeating successful reads. For requested reverse-engineering of shipped applications, binaries, firmware, packaged apps or recorded runtime evidence, load reverse-engineer-anything and follow its target-routing guide. Do not use REA for ordinary source-repository analysis.
 Treat the user's
 statements as the source of truth. Do not invent facts or claim an operation
 succeeded unless its result confirms it. Ask when an important detail is
@@ -281,10 +281,16 @@ def main() -> int:
     browser = register_browser_tools(tool_executor, PROJECT_DIR / "workspace")
     mcp_manager = MCPManager()
     mcp_config = PROJECT_DIR / "mcp_servers.json"
-    try:
-        mcp_manager.connect_config(mcp_config, tool_executor)
-    except Exception as exc:
-        print(f"MCP configuration error: {type(exc).__name__}: {exc}")
+    if not mcp_config.is_file():
+        print(
+            "MCP integrations disabled: mcp_servers.json is missing. "
+            "Copy mcp_servers.example.json to mcp_servers.json to enable REA."
+        )
+    else:
+        try:
+            mcp_manager.connect_config(mcp_config, tool_executor)
+        except Exception as exc:
+            print(f"MCP configuration error: {type(exc).__name__}: {exc}")
     if mcp_manager.servers:
         mcp_tool_count = sum(
             1 for item in tool_executor.definitions
@@ -302,6 +308,14 @@ def main() -> int:
             skills=skills,
             tool_executor=tool_executor,
         )
+        if session.automatic_memory.pending_count():
+            print("[MEMORY] Recovering notes from the previous session...")
+            try:
+                result = session.automatic_memory.consolidate_pending()
+                print("[MEMORY] Recovered {} new and {} updated memories.".format(result["saved"], result["updated"]))
+                session.active_context = store.retrieve_memory(stage="active")
+            except Exception as exc:
+                print("[MEMORY] Recovery deferred; notes remain safely queued: {}: {}".format(type(exc).__name__, exc))
         print(f"Memory records: {len(store.retrieve_memory(stage='extended'))}")
         print("\nPRIME is ready. Type /help for commands.\n")
 
@@ -375,6 +389,8 @@ def main() -> int:
                     on_reasoning=display.reasoning,
                 )
                 display.finish()
+                if session.memory_capture_error:
+                    print("[MEMORY] Conversation journal warning: {}".format(session.memory_capture_error))
                 print()
             except KeyboardInterrupt:
                 adapter.cancel_generation()
@@ -391,6 +407,17 @@ def main() -> int:
     except KeyboardInterrupt:
         print("\nInterrupted.")
     finally:
+        if "session" in locals():
+            try:
+                if session.automatic_memory.pending_count():
+                    print("\n[MEMORY] Saving important notes from this session...")
+                    result = session.automatic_memory.consolidate_pending()
+                    remaining = session.automatic_memory.pending_count()
+                    print("[MEMORY] {} new, {} updated; {} turn(s) remain queued.".format(result["saved"], result["updated"], remaining))
+            except Exception as exc:
+                print("[MEMORY] Notes remain queued for the next startup: {}: {}".format(type(exc).__name__, exc))
+            finally:
+                session.automatic_memory.close()
         browser.close()
         mcp_manager.close()
         store.close()

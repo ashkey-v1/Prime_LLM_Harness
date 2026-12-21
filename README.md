@@ -48,6 +48,7 @@ prime_v2/
 ├── app.py
 ├── prime.py
 ├── memory.py
+├── automatic_memory.py
 ├── skill_runtime.py
 ├── tools.py
 ├── workspace_tools.py
@@ -114,7 +115,7 @@ PRIME does not download models or manage llama.cpp server lifecycle.
 ## Core capabilities
 
 ### Memory
-SQLite-backed active and extended memory. The model-facing memory operations are store, update, and retrieve. See [docs/memory-architecture.md](docs/memory-architecture.md).
+SQLite-backed active and extended memory, plus quiet automatic chat capture. Completed turns are journaled locally without an extra model call; important details are consolidated at shutdown or recovered at the next startup. Temporary journal entries are deleted after successful consolidation. See [docs/memory-architecture.md](docs/memory-architecture.md).
 
 ### Skills
 A compact skill index is available at startup; specialist instructions and resources are loaded on demand. See [docs/skills-architecture.md](docs/skills-architecture.md).
@@ -131,6 +132,23 @@ Gmail, Calendar, and Drive integrations are included and require local OAuth set
 ### Chrome browser
 
 PRIME uses the installed Google Chrome through Playwright, with a dedicated profile under `workspace/.browser_profile/`. Chrome starts only when browsing is first requested. It supports Bing web/news search, navigation, page reading, link following, tab management, and approval-gated downloads. It is limited to 3 active tabs and returns at most 5 search results (3 by default). No separate Chromium download is required.
+
+### Reverse engineering (REA)
+
+PRIME includes the REA specialist skill for investigating shipped applications,
+binaries, packages, firmware and recorded runtime evidence. It uses the official
+REA MCP backend through a compact three-tool gateway, so the full REA catalogue
+does not inflate every model request.
+
+On Windows, ensure Node.js/npm are installed, then copy
+`mcp_servers.example.json` to `mcp_servers.json` in the project root. PRIME
+starts the pinned REA server on launch. Ask PRIME to use REA to inspect a
+specific authorized target; it will load the skill, discover the appropriate
+REA operation, retrieve its schema and request approval for operations that
+are not explicitly marked read-only. Optional native analysis engines such as
+Ghidra, Hopper or IDA are not installed automatically.
+
+See [docs/reverse-engineer-anything.md](docs/reverse-engineer-anything.md).
 
 ## Documentation map
 

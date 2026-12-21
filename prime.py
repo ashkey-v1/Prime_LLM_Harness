@@ -9,6 +9,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 try:
+    from .automatic_memory import AutomaticMemory
     from .skill_runtime import SKILL_TOOL, SkillRuntime
     from .tools import ToolExecutor
     from .memory import (
@@ -17,6 +18,7 @@ try:
         MemoryNotFoundError,
     )
 except ImportError:
+    from automatic_memory import AutomaticMemory
     from skill_runtime import SKILL_TOOL, SkillRuntime
     from tools import ToolExecutor
     from memory import (
@@ -113,6 +115,8 @@ class ConversationSession:
         if skills:
             self.tool_executor.register(SKILL_TOOL, self.execute_skill_tool)
         self.memory = memory
+        self.automatic_memory = AutomaticMemory(memory.store, memory, memory.model_call)
+        self.memory_capture_error = None
         self.system_prompt = system_prompt.strip()
         self.messages: list[dict[str, Any]] = []
         self.active_context = self.memory.load_active_context()
@@ -318,6 +322,12 @@ class ConversationSession:
 
         self.messages = request_messages[1:]
         self.active_context = self.memory.store.retrieve_memory(stage="active")
+        try:
+            self.automatic_memory.record_turn(user_text, answer)
+            self.memory_capture_error = None
+        except Exception as exc:
+            # Memory capture must never turn a successful response into a chat failure.
+            self.memory_capture_error = f"{type(exc).__name__}: {exc}"
         return answer.strip()
 
     def clear_conversation(self) -> None:

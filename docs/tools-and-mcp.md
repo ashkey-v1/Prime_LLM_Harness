@@ -27,14 +27,20 @@ Copy `mcp_servers.example.json` to `mcp_servers.json` and configure only
 servers you trust. The real configuration is local and should not be committed.
 Each enabled server needs a command and optional string-list `args`, string-map
 `env`, and `cwd`.
+Relative working directories are resolved from the MCP configuration file's
+directory, not the terminal's current directory. The tracked example configures
+the REA server and can be copied directly on Windows; `mcp_servers.json` remains ignored by Git.
 
 Current transport support: local MCP stdio servers. HTTP-based MCP transports
 are not implemented in this first version.
 
-Tools declaring `annotations.readOnlyHint: true` can run without an approval
-prompt. Other MCP tools require explicit user approval by default. A missing
-approval callback always denies those calls. Native memory and skill tools keep
-their existing operation-specific validation and behavior.
+REA exposes its large catalogue through only three model-facing gateway
+functions: `find_tools`, `get_tool_schema`, and `call_tool`. PRIME discovers
+one specialist operation at a time and retrieves its exact schema only when
+needed. Tools declaring `annotations.readOnlyHint: true` can run without an
+approval prompt. Other MCP tools require explicit user approval by default.
+A missing approval callback always denies those calls. Native memory and skill
+tools keep their existing operation-specific validation and behavior.
 
 The MCP process is started by PRIME and closed when PRIME exits. PRIME does not
 start, stop, or configure the llama.cpp server.
