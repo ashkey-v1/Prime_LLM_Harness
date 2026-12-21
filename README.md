@@ -61,7 +61,7 @@ prime_v2/
 ├── scripts/
 │   └── connect_google.py
 ├── skills/
-│   └── INDEX.md
+│   └── INDEX.md (REA-WEBDEV..etc)
 ├── tests/
 ├── docs/
 ├── data/                 # local runtime data; do not commit
