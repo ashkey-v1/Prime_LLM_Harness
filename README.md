@@ -1,8 +1,8 @@
-# PRIME V2
+# PRIME V2 
 
 Prime is a local-first, model-driven personal assistant built around an independently running llama.cpp server. The model is responsible for understanding requests and choosing capabilities; the Python harness provides memory, skills, tools, integrations, permissions, and the user interface.
 
-V2 is an independent implementation. It does not depend on the V1 runtime.
+V2 is an independent implementation. It does not depend on the V1 runtime..
 
 ## Principles
 
